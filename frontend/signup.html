@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign up — HireFlow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+</head>
+<body class="auth-page">
+  <div class="gradient-bg"></div>
+
+  <!-- Nav -->
+  <nav class="auth-nav">
+    <a href="index.html" class="logo"><span>H</span></a>
+    <div class="nav-actions">
+      <a href="signup.html" class="btn btn-outline">Sign up</a>
+      <a href="login.html" class="btn btn-primary">Log in</a>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <main class="auth-main">
+    <div class="auth-card fade-up">
+      <h1 class="auth-heading">Make career moves</h1>
+      <p class="auth-subtitle">Use your .edu email if you have one.</p>
+
+      <!-- Messages -->
+      <div class="msg error" id="signupError"></div>
+      <div class="msg success" id="signupSuccess"></div>
+
+      <!-- Step 1: Email -->
+      <div id="step1">
+        <div style="display:flex; flex-direction:column; gap:14px;">
+          <input
+            type="email"
+            id="signupEmail"
+            class="input-field"
+            placeholder="Email address"
+            autocomplete="email"
+          />
+          <button class="btn btn-dark" onclick="handleEmailNext()">Next</button>
+        </div>
+      </div>
+
+      <!-- Step 2: Full details (hidden initially) -->
+      <div id="step2" style="display:none; flex-direction:column; gap:14px;">
+        <input
+          type="text"
+          id="signupName"
+          class="input-field"
+          placeholder="Full name"
+          autocomplete="name"
+        />
+        <input
+          type="password"
+          id="signupPassword"
+          class="input-field"
+          placeholder="Password (min 8 characters)"
+          autocomplete="new-password"
+        />
+        <input
+          type="password"
+          id="signupConfirm"
+          class="input-field"
+          placeholder="Confirm password"
+          autocomplete="new-password"
+        />
+        <button class="btn btn-dark" onclick="handleSignup()">Create account</button>
+        <button
+          class="btn btn-outline"
+          style="border-radius:12px; width:100%; padding:14px;"
+          onclick="backToEmail()"
+        >← Back</button>
+      </div>
+
+      <div class="auth-links">
+        Employer? <a href="#">Create account</a><br />
+        Career services? <a href="#">Get started</a>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/signup.js"></script>
+</body>
+</html>

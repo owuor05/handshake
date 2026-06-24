@@ -1,0 +1,316 @@
+/* =============================================
+   CSS Variables & Reset
+   ============================================= */
+:root {
+  --bg: #F8F8F8;
+  --primary: #C7F02D;
+  --dark-btn: #001A1A;
+  --text: #111111;
+  --text-secondary: #666666;
+  --border: #DDDDDD;
+  --white: #ffffff;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 50px;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.10);
+  --transition: 0.18s ease;
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html { font-size: 16px; scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* =============================================
+   Gradient Background (top)
+   ============================================= */
+.gradient-bg {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  height: 220px;
+  background: linear-gradient(
+    135deg,
+    rgba(120, 220, 200, 0.45) 0%,
+    rgba(180, 240, 120, 0.45) 40%,
+    rgba(199, 240, 45, 0.35) 70%,
+    rgba(255, 230, 120, 0.25) 100%
+  );
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* =============================================
+   Logo
+   ============================================= */
+.logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: var(--primary);
+  border-radius: 10px;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.logo span {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--dark-btn);
+  line-height: 1;
+  letter-spacing: -1px;
+}
+
+.logo-lg {
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+}
+
+.logo-lg span { font-size: 28px; }
+
+/* =============================================
+   Navigation
+   ============================================= */
+.nav {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 32px;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  list-style: none;
+}
+
+.nav-links a {
+  text-decoration: none;
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 500;
+  transition: color var(--transition);
+}
+
+.nav-links a:hover { color: var(--text-secondary); }
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* =============================================
+   Buttons
+   ============================================= */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 22px;
+  border-radius: var(--radius-lg);
+  font-family: var(--font);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  text-decoration: none;
+  transition: all var(--transition);
+  white-space: nowrap;
+}
+
+.btn-outline {
+  background: transparent;
+  border: 1.5px solid var(--border);
+  color: var(--text);
+}
+
+.btn-outline:hover {
+  border-color: #aaa;
+  background: rgba(0,0,0,0.03);
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--dark-btn);
+}
+
+.btn-primary:hover {
+  background: #b8e024;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(199,240,45,0.4);
+}
+
+.btn-dark {
+  background: var(--dark-btn);
+  color: var(--white);
+  width: 100%;
+  padding: 15px;
+  border-radius: var(--radius-md);
+  font-size: 16px;
+}
+
+.btn-dark:hover {
+  background: #002a2a;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 16px rgba(0,26,26,0.3);
+}
+
+.btn-google {
+  background: var(--white);
+  border: 1.5px solid var(--border);
+  color: var(--text);
+  width: 100%;
+  padding: 14px;
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.btn-google:hover {
+  border-color: #aaa;
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.btn-google svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+}
+
+/* =============================================
+   Input
+   ============================================= */
+.input-field {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-md);
+  font-family: var(--font);
+  font-size: 15px;
+  color: var(--text);
+  background: var(--white);
+  transition: border-color var(--transition), box-shadow var(--transition);
+  outline: none;
+}
+
+.input-field::placeholder { color: #aaa; }
+
+.input-field:focus {
+  border-color: var(--dark-btn);
+  box-shadow: 0 0 0 3px rgba(0,26,26,0.07);
+}
+
+.input-field.error { border-color: #e53e3e; }
+
+/* =============================================
+   Divider
+   ============================================= */
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin: 8px 0;
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* =============================================
+   Error / Success messages
+   ============================================= */
+.msg {
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  display: none;
+}
+
+.msg.show { display: block; }
+.msg.error { background: #fff5f5; color: #c53030; border: 1px solid #fed7d7; }
+.msg.success { background: #f0fff4; color: #276749; border: 1px solid #c6f6d5; }
+
+/* =============================================
+   Auth Links
+   ============================================= */
+.auth-links {
+  text-align: center;
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.8;
+}
+
+.auth-links a {
+  color: #1155CC;
+  text-decoration: underline;
+  transition: color var(--transition);
+}
+
+.auth-links a:hover { color: #0a3a8a; }
+
+/* =============================================
+   Footer note
+   ============================================= */
+.footer-note {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+}
+
+.footer-note a {
+  color: #1155CC;
+  text-decoration: none;
+}
+
+.footer-note a:hover { text-decoration: underline; }
+
+/* =============================================
+   Fade-in animation
+   ============================================= */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.fade-up {
+  animation: fadeUp 0.45s ease both;
+}
+
+.fade-up-delay { animation-delay: 0.1s; }
+.fade-up-delay-2 { animation-delay: 0.2s; }
+
+/* =============================================
+   Responsive
+   ============================================= */
+@media (max-width: 600px) {
+  .nav { padding: 14px 18px; }
+  .nav-links { display: none; }
+}
