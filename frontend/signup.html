@@ -14,7 +14,7 @@
 
   <!-- Nav -->
   <nav class="auth-nav">
-    <a href="index.html" class="logo"><span>H</span></a>
+    <a href="dashboard.html" class="logo"><span>H</span></a>
     <div class="nav-actions">
       <a href="signup.html" class="btn btn-outline">Sign up</a>
       <a href="login.html" class="btn btn-primary">Log in</a>
@@ -47,6 +47,9 @@
 
       <!-- Step 2: Full details (hidden initially) -->
       <div id="step2" style="display:none; flex-direction:column; gap:14px;">
+        <div class="w-14 h-14 rounded-full bg-gray-100 border border-gray-200 flex items-center justify-center text-lg font-semibold text-gray-800" id="signupInitialsBadge">
+          --
+        </div>
         <input
           type="text"
           id="signupName"
@@ -83,6 +86,7 @@
     </div>
   </main>
 
+  <script src="js/app.js"></script>
   <script src="js/signup.js"></script>
 </body>
 </html>

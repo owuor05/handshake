@@ -7,6 +7,17 @@ if (localStorage.getItem('hireflow_token')) {
   window.location.href = 'dashboard.html';
 }
 
+const pendingSignupEmail = sessionStorage.getItem('pending_signup_email');
+if (pendingSignupEmail) {
+  document.addEventListener('DOMContentLoaded', () => {
+    const loginEmail = document.getElementById('loginEmail');
+    if (loginEmail && !loginEmail.value) {
+      loginEmail.value = pendingSignupEmail;
+    }
+    sessionStorage.removeItem('pending_signup_email');
+  });
+}
+
 let emailSubmitted = false;
 
 /**
@@ -62,6 +73,9 @@ async function handleContinue() {
 
     if (data.token) {
       localStorage.setItem('hireflow_token', data.token);
+      if (data.user) {
+        localStorage.setItem('hireflow_user', JSON.stringify(data.user));
+      }
       showMsg('loginSuccess', 'Login successful! Redirecting…', 'success');
       setTimeout(() => { window.location.href = 'dashboard.html'; }, 800);
     } else {

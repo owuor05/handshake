@@ -7,6 +7,7 @@ const helmet = require('helmet');
 const cookieParser = require('cookie-parser');
 const connectDB = require('./config/db');
 const authRoutes = require('./routes/authRoutes');
+const userRoutes = require('./routes/userRoutes');
 
 // ---- Connect to MongoDB ----
 connectDB();
@@ -37,6 +38,7 @@ app.use(cookieParser());
 
 // ---- Routes ----
 app.use('/api/auth', authRoutes);
+app.use('/api/users', userRoutes);
 
 // ---- Health check ----
 app.get('/', (req, res) => {

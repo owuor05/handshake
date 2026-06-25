@@ -22,7 +22,15 @@ exports.signup = async (req, res) => {
     return res.status(400).json({ errors: errors.array() });
   }
 
-  const { name, email, password } = req.body;
+  const {
+    name,
+    email,
+    password,
+    phoneNumber = '',
+    university = '',
+    careerInterests = [],
+    profilePicture = '',
+  } = req.body;
 
   try {
     // 2. Check for duplicate email
@@ -32,7 +40,15 @@ exports.signup = async (req, res) => {
     }
 
     // 3. Create user (password hashed by pre-save hook)
-    const user = await User.create({ name, email, password });
+    const user = await User.create({
+      name,
+      email,
+      password,
+      phoneNumber,
+      university,
+      careerInterests,
+      profilePicture,
+    });
 
     // 4. Respond (don't send password back)
     res.status(201).json({
@@ -41,6 +57,10 @@ exports.signup = async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
+        phoneNumber: user.phoneNumber,
+        university: user.university,
+        careerInterests: user.careerInterests,
+        profilePicture: user.profilePicture,
       },
     });
   } catch (err) {
@@ -79,6 +99,10 @@ exports.login = async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
+        phoneNumber: user.phoneNumber,
+        university: user.university,
+        careerInterests: user.careerInterests,
+        profilePicture: user.profilePicture,
       },
     });
   } catch (err) {
@@ -103,6 +127,10 @@ exports.getProfile = async (req, res) => {
         id: user._id,
         name: user.name,
         email: user.email,
+        phoneNumber: user.phoneNumber,
+        university: user.university,
+        careerInterests: user.careerInterests,
+        profilePicture: user.profilePicture,
         createdAt: user.createdAt,
         updatedAt: user.updatedAt,
       },

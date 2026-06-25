@@ -9,6 +9,16 @@ if (localStorage.getItem('hireflow_token')) {
 
 let emailForSignup = '';
 
+function updateSignupInitials() {
+  const nameInput = document.getElementById('signupName');
+  const badge = document.getElementById('signupInitialsBadge');
+
+  if (!nameInput || !badge) return;
+
+  const initials = nameInput.value.trim() ? getInitials(nameInput.value.trim()) : '--';
+  badge.textContent = initials;
+}
+
 /** Step 1: Validate email and move to details step */
 function handleEmailNext() {
   hideMsg('signupError');
@@ -35,6 +45,7 @@ function handleEmailNext() {
   const step2 = document.getElementById('step2');
   step2.style.display = 'flex';
   document.getElementById('signupName').focus();
+  updateSignupInitials();
 }
 
 /** Go back to email step */
@@ -82,6 +93,7 @@ async function handleSignup() {
     });
 
     if (data.message && !data.errors) {
+      sessionStorage.setItem('pending_signup_email', emailForSignup);
       showMsg('signupSuccess', 'Account created! Redirecting to login…', 'success');
       setTimeout(() => { window.location.href = 'login.html'; }, 1200);
     } else {
@@ -102,4 +114,5 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('signupEmail')?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') handleEmailNext();
   });
+  document.getElementById('signupName')?.addEventListener('input', updateSignupInitials);
 });
