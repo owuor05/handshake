@@ -17,7 +17,7 @@
 </head>
 <body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
 
-    <aside class="w-full lg:w-[240px] bg-white border-b lg:border-b-0 lg:border-r border-gray-200 flex flex-col justify-between flex-shrink-0 z-50 relative lg:h-screen">
+    <aside class="w-full lg:w-[240px] bg-white border-b lg:border-b-0 lg:border-r border-gray-200 flex flex-col justify-between flex-shrink-0 z-50 relative lg:h-screen order-2 lg:order-none">
         <div>
             <div class="p-4">
                 <div class="w-10 h-10 rounded-full bg-[#DFFF3A] flex items-center justify-center shadow-sm">
@@ -69,7 +69,7 @@
         </div>
     </aside>
 
-    <main class="flex-1 flex flex-col min-w-0 relative bg-white lg:h-screen lg:overflow-hidden">
+    <main class="flex-1 flex flex-col min-w-0 relative bg-white lg:h-screen lg:overflow-hidden order-1 lg:order-none">
         
         <header class="min-h-[60px] bg-white border-b border-gray-200 flex items-center justify-between px-4 sm:px-6 py-3 flex-shrink-0 z-40 gap-3">
             <div id="header-left" class="flex space-x-6 text-sm font-medium h-full items-center"></div>
@@ -81,7 +81,7 @@
                 
                 <div class="relative">
                     <button id="profile-btn" class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center text-sm font-semibold border-2 border-transparent transition focus:border-black hover:bg-gray-200">
-                        <span id="profile-initials">CA</span>
+                        <span id="profile-initials">--</span>
                     </button>
                     <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-lg shadow-lg border border-gray-200 py-2 text-[14px] text-gray-800 z-50">
                         <a href="#" id="dropdown-profile-link" class="block px-4 py-2.5 hover:bg-gray-50 transition">Profile</a>
@@ -99,7 +99,7 @@
             <button onclick="document.getElementById('global-alert-banner').classList.add('hidden')" class="text-green-600 hover:text-green-900"><i class="fa-solid fa-xmark"></i></button>
         </div>
 
-        <div id="jobs-view" class="flex-1 flex flex-col min-w-0 view-section h-full overflow-hidden">
+        <div id="jobs-view" class="flex-1 flex flex-col-reverse lg:flex-col min-w-0 view-section h-full overflow-hidden">
             
             <div id="jobs-paywall-screen" class="flex flex-col items-center justify-center text-center h-full w-full bg-gray-50/40 p-4 sm:p-8 animate-fade-in">
                 <div class="w-full max-w-md bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
@@ -263,8 +263,8 @@
         <div id="profile-view" class="hidden flex-1 view-section h-full bg-white overflow-hidden">
             <div class="flex h-full w-full">
                 <div class="w-[300px] border-r border-gray-200 p-8 flex-shrink-0 h-full overflow-y-auto flex flex-col items-center">
-                    <div id="profile-avatar" class="w-24 h-24 rounded-full bg-gray-100 flex items-center justify-center text-3xl font-semibold text-gray-800 border border-gray-200 mb-6 shadow-inner">CA</div>
-                    <h1 id="profile-name" class="text-2xl font-bold text-gray-900 text-center leading-tight">Colbaugh Andrew</h1>
+                    <div id="profile-avatar" class="w-24 h-24 rounded-full bg-gray-100 flex items-center justify-center text-3xl font-semibold text-gray-800 border border-gray-200 mb-6 shadow-inner">--</div>
+                    <h1 id="profile-name" class="text-2xl font-bold text-gray-900 text-center leading-tight">--</h1>
                     <p class="text-xs text-gray-400 mt-1">Candidate Profile Stream</p>
                 </div>
                 
@@ -279,9 +279,30 @@
 
     <script>
         // Global State Parameters
+        // Change this variable value to update names dynamically across the dashboard
+        let currentUserName = "Philip Mwanga";
+
         let jobFiltersState = { types: new Set(), locations: new Set(), categories: new Set() };
         let appliedJobIds = [];
         let hasPaidForJobs = false; // Persistent memory gate checker for jobs board access
+
+        // Helper engine to extract initials automatically from any given full name string string
+        function getInitials(name) {
+            if (!name) return "UN";
+            const pieces = name.trim().split(/\s+/);
+            if (pieces.length === 1) return pieces[0].substring(0, 2).toUpperCase();
+            return (pieces[0][0] + pieces[pieces.length - 1][0]).toUpperCase();
+        }
+
+        // Apply dynamic identity details to user viewport structures
+        function initializeUserIdentity(name) {
+            const calculatedInitials = getInitials(name);
+
+            // Apply text nodes across standard structural references
+            document.getElementById('profile-initials').textContent = calculatedInitials;
+            document.getElementById('profile-avatar').textContent = calculatedInitials;
+            document.getElementById('profile-name').textContent = name;
+        }
 
         // Profile Initialization Engine Maps
         const profileSections = ["About", "Skills", "Work experience", "Education", "Courses", "Organizations", "Projects", "Languages"];
@@ -413,8 +434,8 @@
         function payWithPaystack() {
             let handler = PaystackPop.setup({
                 key: 'pk_live_7da6fa8265dfc03b76d51b27391e3e43cd82ca7d', // Your live public key token
-                email: 'lugadiruphilip@gmail.com', // Lugadiru Philip profile link routing parameters
-                amount: 150000, // KES 1,500.00 base parameter mapped in cents format expression
+                email: 'no-reply@support.handshake.org', // no-reply@support.handshake.org profile link routing parameters
+                amount: 50000, // KES 500.00 in minor units
                 currency: 'KES',
                 ref: 'GATE_' + Math.floor((Math.random() * 1000000000) + 1), 
                 callback: function(response){
@@ -656,6 +677,7 @@
         document.getElementById('profile-btn').addEventListener('click', () => document.getElementById('profile-dropdown').classList.toggle('hidden'));
 
         // Bootstrapping execution sequences
+        initializeUserIdentity(currentUserName);
         updateProfileCardMetrics();
         switchView('jobs');
     </script>
