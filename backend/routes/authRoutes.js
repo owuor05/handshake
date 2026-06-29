@@ -1,7 +1,7 @@
 // routes/authRoutes.js — Auth API routes
 const express = require('express');
 const { body } = require('express-validator');
-const { signup, login, getProfile } = require('../controllers/authController');
+const { signup, login, getProfile, googleAuth, getGoogleClientId } = require('../controllers/authController');
 const { protect } = require('../middleware/authMiddleware');
 
 const router = express.Router();
@@ -27,7 +27,14 @@ const loginValidation = [
     .notEmpty().withMessage('Password is required.'),
 ];
 
+const googleValidation = [
+  body('credential')
+    .notEmpty().withMessage('Google credential is required.'),
+];
+
 // Routes
+router.get('/google-client', getGoogleClientId);
+router.post('/google', googleValidation, googleAuth);
 router.post('/signup', signupValidation, signup);
 router.post('/login', loginValidation, login);
 router.get('/profile', protect, getProfile);

@@ -3,6 +3,11 @@
    ============================================= */
 
 const API_BASE = 'http://localhost:5000/api';
+const GOOGLE_CLIENT_ID_ENDPOINT = '/auth/google-client';
+const GOOGLE_AUTH_ENDPOINT = '/auth/google';
+
+let googleClientIdPromise = null;
+let googleScriptPromise = null;
 
 // ---- Utility helpers ----
 
@@ -39,6 +44,11 @@ async function apiPost(endpoint, body) {
   return res.json();
 }
 
+async function apiGetPublic(endpoint) {
+  const res = await fetch(`${API_BASE}${endpoint}`);
+  return res.json();
+}
+
 /**
  * GET from protected API route (sends JWT)
  * @param {string} endpoint
@@ -49,6 +59,119 @@ async function apiGet(endpoint) {
     headers: { Authorization: `Bearer ${token}` },
   });
   return res.json();
+}
+
+async function getGoogleClientId() {
+  if (!googleClientIdPromise) {
+    googleClientIdPromise = apiGetPublic(GOOGLE_CLIENT_ID_ENDPOINT)
+      .then((data) => data.googleClientId || '')
+      .catch(() => '');
+  }
+
+  return googleClientIdPromise;
+}
+
+function loadGoogleScript() {
+  if (window.google?.accounts?.id) {
+    return Promise.resolve();
+  }
+
+  if (!googleScriptPromise) {
+    googleScriptPromise = new Promise((resolve, reject) => {
+      const existingScript = document.querySelector('script[data-google-gsi]');
+      if (existingScript) {
+        existingScript.addEventListener('load', () => resolve(), { once: true });
+        existingScript.addEventListener('error', () => reject(new Error('Google sign-in failed to load.')),
+          { once: true });
+        return;
+      }
+
+      const script = document.createElement('script');
+      script.src = 'https://accounts.google.com/gsi/client';
+      script.async = true;
+      script.defer = true;
+      script.dataset.googleGsi = 'true';
+      script.onload = () => resolve();
+      script.onerror = () => reject(new Error('Google sign-in failed to load.'));
+      document.head.appendChild(script);
+    });
+  }
+
+  return googleScriptPromise;
+}
+
+function getGoogleMessageIds(mode) {
+  return mode === 'signup'
+    ? { errorId: 'signupError', successId: 'signupSuccess' }
+    : { errorId: 'loginError', successId: 'loginSuccess' };
+}
+
+function storeAuthSession(data) {
+  if (data?.token) {
+    localStorage.setItem('hireflow_token', data.token);
+  }
+
+  if (data?.user) {
+    localStorage.setItem('hireflow_user', JSON.stringify(data.user));
+  }
+}
+
+async function completeGoogleAuth(credential, mode) {
+  const { errorId, successId } = getGoogleMessageIds(mode);
+
+  try {
+    const data = await apiPost(GOOGLE_AUTH_ENDPOINT, { credential });
+
+    if (data.token && data.user) {
+      storeAuthSession(data);
+      showMsg(successId, data.message || 'Google sign-in successful. Redirecting…', 'success');
+      setTimeout(() => {
+        window.location.href = 'dashboard.html';
+      }, 800);
+      return;
+    }
+
+    showMsg(errorId, data.message || 'Google sign-in failed.');
+  } catch (err) {
+    showMsg(errorId, 'Could not connect to the server. Is it running?');
+  }
+}
+
+async function renderGoogleButton(containerId, mode) {
+  const container = document.getElementById(containerId);
+  if (!container) return;
+
+  const clientId = await getGoogleClientId();
+  if (!clientId) {
+    container.textContent = 'Google sign-in is not configured yet.';
+    container.classList.add('google-auth-placeholder');
+    return;
+  }
+
+  try {
+    await loadGoogleScript();
+    container.innerHTML = '';
+    window.google.accounts.id.initialize({
+      client_id: clientId,
+      callback: (response) => {
+        if (response?.credential) {
+          completeGoogleAuth(response.credential, mode);
+        }
+      },
+    });
+
+    window.google.accounts.id.renderButton(container, {
+      theme: 'outline',
+      size: 'large',
+      text: mode === 'signup' ? 'signup_with' : 'signin_with',
+      shape: 'pill',
+      width: container.clientWidth || 420,
+      logo_alignment: 'left',
+    });
+  } catch (err) {
+    container.textContent = 'Google sign-in is unavailable right now.';
+    container.classList.add('google-auth-placeholder');
+  }
 }
 
 /** Basic email validation */
@@ -111,7 +234,11 @@ function applyUserToDashboard(user) {
 
 // ---- Google login stub ----
 function handleGoogleLogin() {
-  alert('Google OAuth requires additional setup. Please use email login for now.');
+  renderGoogleButton('googleLoginButton', 'login');
+}
+
+function handleGoogleSignup() {
+  renderGoogleButton('googleSignupButton', 'signup');
 }
 
 // ---- Logout ----
@@ -156,6 +283,15 @@ async function loadDashboard() {
 // Run dashboard logic if we're on dashboard page
 if (document.getElementById('welcomeHeading')) {
   loadDashboard();
+}
+
+// Run Google auth button rendering if those containers exist on the page.
+if (document.getElementById('googleLoginButton')) {
+  renderGoogleButton('googleLoginButton', 'login');
+}
+
+if (document.getElementById('googleSignupButton')) {
+  renderGoogleButton('googleSignupButton', 'signup');
 }
 
 // frontend/js/app.js (Additions)

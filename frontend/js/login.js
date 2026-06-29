@@ -49,7 +49,7 @@ async function handleContinue() {
     emailInput.classList.remove('error');
 
     // Show password field
-    passwordInput.style.display = 'block';
+    document.getElementById('passwordSection')?.classList.remove('is-hidden');
     passwordInput.focus();
     continueBtn.textContent = 'Log in';
     emailSubmitted = true;
