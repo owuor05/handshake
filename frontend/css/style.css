@@ -31,6 +31,7 @@ body {
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
+  overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -93,6 +94,7 @@ body {
   align-items: center;
   justify-content: space-between;
   padding: 16px 32px;
+  gap: 16px;
 }
 
 .nav-links {
@@ -311,6 +313,26 @@ body {
    Responsive
    ============================================= */
 @media (max-width: 600px) {
-  .nav { padding: 14px 18px; }
+  .nav {
+    padding: 14px 18px;
+    flex-wrap: wrap;
+  }
+
   .nav-links { display: none; }
+
+  .nav-actions {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .nav-actions .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-left: 14px;
+    padding-right: 14px;
+  }
+
+  .btn {
+    white-space: normal;
+  }
 }
