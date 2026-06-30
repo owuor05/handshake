@@ -6,7 +6,16 @@ const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: [true, 'Full name is required'], trim: true },
     email: { type: String, required: [true, 'Email is required'], unique: true, lowercase: true, trim: true },
-    password: { type: String, required: true, minlength: 8, select: false },
+    password: {
+      type: String,
+      minlength: 8,
+      select: false,
+      required: function () {
+        return this.authProvider === 'local';
+      },
+    },
+    authProvider: { type: String, enum: ['local', 'google'], default: 'local' },
+    googleId: { type: String, unique: true, sparse: true, trim: true },
     // New Fields added from spec:
     phoneNumber: { type: String, trim: true, default: '' },
     university: { type: String, trim: true, default: '' },
@@ -17,7 +26,7 @@ const userSchema = new mongoose.Schema(
 );
 
 userSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) {
+  if (!this.isModified('password') || !this.password) {
     return next();
   }
 
@@ -31,6 +40,9 @@ userSchema.pre('save', async function (next) {
 });
 
 userSchema.methods.comparePassword = function (candidatePassword) {
+  if (!this.password) {
+    return Promise.resolve(false);
+  }
   return bcrypt.compare(candidatePassword, this.password);
 };
 

@@ -72,6 +72,7 @@ Edit `.env`:
 ```env
 MONGO_URI=mongodb://localhost:27017/hireflow
 JWT_SECRET=replace_with_a_long_random_string
+GOOGLE_CLIENT_ID=your_google_oauth_client_id.apps.googleusercontent.com
 PORT=5000
 NODE_ENV=development
 ```
@@ -90,6 +91,7 @@ npm start
 ```
 
 You should see:
+
 ```
 ✅  MongoDB connected: localhost
 🚀  Server running on http://localhost:5000
@@ -98,11 +100,13 @@ You should see:
 ### 4. Serve the frontend
 
 **Option A — VS Code Live Server** (recommended for development)
+
 - Install the "Live Server" extension in VS Code
 - Right-click `frontend/index.html` → **Open with Live Server**
 - Default: http://127.0.0.1:5500
 
 **Option B — Python simple server**
+
 ```bash
 cd frontend
 python3 -m http.server 3000
@@ -116,11 +120,13 @@ Double-click `frontend/index.html`. Note: the `null` origin is allowed in CORS c
 
 ## API Endpoints
 
-| Method | Endpoint | Auth | Description |
-|--------|----------|------|-------------|
-| POST | `/api/auth/signup` | None | Create new account |
-| POST | `/api/auth/login` | None | Login, returns JWT |
-| GET | `/api/auth/profile` | Bearer JWT | Get current user profile |
+| Method | Endpoint                  | Auth       | Description                                             |
+| ------ | ------------------------- | ---------- | ------------------------------------------------------- |
+| POST   | `/api/auth/signup`        | None       | Create new account                                      |
+| POST   | `/api/auth/login`         | None       | Login, returns JWT                                      |
+| POST   | `/api/auth/google`        | None       | Verify a Google ID token and create or sign in the user |
+| GET    | `/api/auth/google-client` | None       | Return the public Google client id for the frontend     |
+| GET    | `/api/auth/profile`       | Bearer JWT | Get current user profile                                |
 
 ### Example: Signup
 
@@ -160,14 +166,14 @@ curl http://localhost:5000/api/auth/profile \
 
 ## Color Palette
 
-| Name | Hex |
-|------|-----|
-| Background | `#F8F8F8` |
+| Name           | Hex       |
+| -------------- | --------- |
+| Background     | `#F8F8F8` |
 | Primary (lime) | `#C7F02D` |
-| Dark Button | `#001A1A` |
-| Text | `#111111` |
+| Dark Button    | `#001A1A` |
+| Text           | `#111111` |
 | Secondary Text | `#666666` |
-| Border | `#DDDDDD` |
+| Border         | `#DDDDDD` |
 
 ---
 

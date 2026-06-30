@@ -1,7 +1,12 @@
 // controllers/authController.js — MVC controller for auth routes
 const jwt = require('jsonwebtoken');
+const { OAuth2Client } = require('google-auth-library');
 const { validationResult } = require('express-validator');
 const User = require('../models/User');
+
+const googleClient = process.env.GOOGLE_CLIENT_ID
+  ? new OAuth2Client(process.env.GOOGLE_CLIENT_ID)
+  : null;
 
 /**
  * Generate a signed JWT for a user
@@ -9,6 +14,27 @@ const User = require('../models/User');
 const signToken = (userId) => {
   return jwt.sign({ id: userId }, process.env.JWT_SECRET, {
     expiresIn: '7d',
+  });
+};
+
+const buildAuthResponse = (user, res, statusCode = 200, message = 'Success') => {
+  const token = signToken(user._id);
+
+  return res.status(statusCode).json({
+    message,
+    token,
+    user: {
+      id: user._id,
+      name: user.name,
+      email: user.email,
+      phoneNumber: user.phoneNumber,
+      university: user.university,
+      careerInterests: user.careerInterests,
+      profilePicture: user.profilePicture,
+      authProvider: user.authProvider,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    },
   });
 };
 
@@ -44,28 +70,95 @@ exports.signup = async (req, res) => {
       name,
       email,
       password,
+      authProvider: 'local',
       phoneNumber,
       university,
       careerInterests,
       profilePicture,
     });
 
-    // 4. Respond (don't send password back)
-    res.status(201).json({
-      message: 'Account created successfully.',
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        phoneNumber: user.phoneNumber,
-        university: user.university,
-        careerInterests: user.careerInterests,
-        profilePicture: user.profilePicture,
-      },
-    });
+    return buildAuthResponse(user, res, 201, 'Account created successfully.');
   } catch (err) {
     console.error('Signup error:', err);
     res.status(500).json({ message: 'Server error. Please try again.' });
+  }
+};
+
+// =============================================
+// GET /api/auth/google-client
+// =============================================
+exports.getGoogleClientId = async (req, res) => {
+  return res.status(200).json({
+    googleClientId: process.env.GOOGLE_CLIENT_ID || '',
+  });
+};
+
+// =============================================
+// POST /api/auth/google
+// =============================================
+exports.googleAuth = async (req, res) => {
+  const errors = validationResult(req);
+  if (!errors.isEmpty()) {
+    return res.status(400).json({ errors: errors.array() });
+  }
+
+  const { credential } = req.body;
+
+  if (!googleClient) {
+    return res.status(503).json({
+      message: 'Google sign-in is not configured on the server.',
+    });
+  }
+
+  try {
+    const ticket = await googleClient.verifyIdToken({
+      idToken: credential,
+      audience: process.env.GOOGLE_CLIENT_ID,
+    });
+
+    const payload = ticket.getPayload();
+
+    if (!payload?.email) {
+      return res.status(400).json({ message: 'Google account did not return an email address.' });
+    }
+
+    const email = payload.email.toLowerCase();
+    const googleId = payload.sub;
+    const name = payload.name || payload.given_name || email.split('@')[0];
+    const profilePicture = payload.picture || '';
+
+    let user = await User.findOne({ $or: [{ googleId }, { email }] });
+
+    if (user) {
+      if (!user.googleId) {
+        user.googleId = googleId;
+      }
+      if (!user.name && name) {
+        user.name = name;
+      }
+      if (!user.profilePicture && profilePicture) {
+        user.profilePicture = profilePicture;
+      }
+      if (!user.authProvider || user.authProvider === 'local') {
+        user.authProvider = user.password ? 'local' : 'google';
+      }
+      await user.save();
+      return buildAuthResponse(user, res, 200, 'Google sign-in successful.');
+    }
+
+    user = await User.create({
+      name,
+      email,
+      authProvider: 'google',
+      googleId,
+      password: undefined,
+      profilePicture,
+    });
+
+    return buildAuthResponse(user, res, 201, 'Google account created successfully.');
+  } catch (err) {
+    console.error('Google auth error:', err);
+    return res.status(401).json({ message: 'Google sign-in failed. Please try again.' });
   }
 };
 
@@ -85,26 +178,14 @@ exports.login = async (req, res) => {
     const user = await User.findOne({ email }).select('+password');
 
     // 2. Check user exists and password matches
+    if (user && user.authProvider === 'google' && !user.password) {
+      return res.status(401).json({ message: 'This account uses Google sign-in. Please continue with Google.' });
+    }
     if (!user || !(await user.comparePassword(password))) {
       return res.status(401).json({ message: 'Invalid email or password.' });
     }
 
-    // 3. Sign JWT
-    const token = signToken(user._id);
-
-    res.status(200).json({
-      message: 'Login successful.',
-      token,
-      user: {
-        id: user._id,
-        name: user.name,
-        email: user.email,
-        phoneNumber: user.phoneNumber,
-        university: user.university,
-        careerInterests: user.careerInterests,
-        profilePicture: user.profilePicture,
-      },
-    });
+    return buildAuthResponse(user, res, 200, 'Login successful.');
   } catch (err) {
     console.error('Login error:', err);
     res.status(500).json({ message: 'Server error. Please try again.' });

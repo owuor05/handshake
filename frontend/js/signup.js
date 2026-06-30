@@ -41,17 +41,17 @@ function handleEmailNext() {
   emailInput.classList.remove('error');
 
   // Show step 2
-  document.getElementById('step1').style.display = 'none';
+  document.getElementById('step1').classList.add('is-hidden');
   const step2 = document.getElementById('step2');
-  step2.style.display = 'flex';
+  step2.classList.remove('is-hidden');
   document.getElementById('signupName').focus();
   updateSignupInitials();
 }
 
 /** Go back to email step */
 function backToEmail() {
-  document.getElementById('step2').style.display = 'none';
-  document.getElementById('step1').style.display = 'block';
+  document.getElementById('step2').classList.add('is-hidden');
+  document.getElementById('step1').classList.remove('is-hidden');
   hideMsg('signupError');
 }
 
@@ -92,10 +92,12 @@ async function handleSignup() {
       password,
     });
 
-    if (data.message && !data.errors) {
-      sessionStorage.setItem('pending_signup_email', emailForSignup);
-      showMsg('signupSuccess', 'Account created! Redirecting to login…', 'success');
-      setTimeout(() => { window.location.href = 'login.html'; }, 1200);
+    if (data.token && data.user) {
+      localStorage.setItem('hireflow_token', data.token);
+      localStorage.setItem('hireflow_user', JSON.stringify(data.user));
+      sessionStorage.removeItem('pending_signup_email');
+      showMsg('signupSuccess', 'Account created! Redirecting to your dashboard…', 'success');
+      setTimeout(() => { window.location.href = 'dashboard.html'; }, 900);
     } else {
       const errMsg = data.errors?.[0]?.msg || data.message || 'Something went wrong.';
       showMsg('signupError', errMsg);
@@ -115,4 +117,6 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.key === 'Enter') handleEmailNext();
   });
   document.getElementById('signupName')?.addEventListener('input', updateSignupInitials);
+  document.getElementById('signupPassword')?.addEventListener('input', hideMsg.bind(null, 'signupError'));
+  document.getElementById('signupConfirm')?.addEventListener('input', hideMsg.bind(null, 'signupError'));
 });
