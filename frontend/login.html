@@ -81,7 +81,7 @@
     const errorMsg = document.getElementById('loginError');
     const successMsg = document.getElementById('loginSuccess');
 
-    function handleLogin() {
+    async function handleLogin() {
       clearMessages();
 
       const email = loginEmail.value.trim();
@@ -95,26 +95,23 @@
         return showError("Please enter your password.");
       }
 
-      // Fetch the registered user from your browser's localStorage
-      const storedUserData = localStorage.getItem('registeredUser');
+      try {
+        const data = await apiPost('/auth/login', { email, password });
 
-      if (!storedUserData) {
-        return showError("No user profile found. Please register on the signup page first.");
-      }
+        if (data.token && data.user) {
+          localStorage.setItem('hireflow_token', data.token);
+          localStorage.setItem('hireflow_user', JSON.stringify(data.user));
+          showSuccess(`Welcome back, ${data.user.name}! Redirecting...`);
 
-      // Parse the local user object
-      const user = JSON.parse(storedUserData);
+          setTimeout(() => {
+            window.location.href = "dashboard.html";
+          }, 1200);
+          return;
+        }
 
-      // Verify Credentials matches what was created during registration
-      if (email === user.email && password === user.password) {
-        showSuccess(`Welcome back, ${user.name}! Redirecting...`);
-        
-        // Simulating immediate session storage and routing to application workspace
-        setTimeout(() => {
-          window.location.href = "dashboard.html";
-        }, 1200);
-      } else {
-        showError("Invalid email or password. Please try again.");
+        showError(data.message || "Invalid email or password. Please try again.");
+      } catch (err) {
+        showError("Could not connect to the server. Is it running?");
       }
     }
 
@@ -124,7 +121,6 @@
       errorMsg.style.display = "block";
     }
 
-    relativeTime = true;
     function showSuccess(msg) {
       successMsg.textContent = msg;
       successMsg.style.display = "block";

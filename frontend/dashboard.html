@@ -279,8 +279,16 @@
 
     <script>
         // Global State Parameters
-        // Change this variable value to update names dynamically across the dashboard
-        let currentUserName = "Philip Mwanga";
+        // Use the signed-in user's stored profile name when available.
+        function getStoredUser() {
+            try {
+                return JSON.parse(localStorage.getItem('hireflow_user'));
+            } catch (err) {
+                return null;
+            }
+        }
+
+        let currentUserName = getStoredUser()?.name || "User";
 
         let jobFiltersState = { types: new Set(), locations: new Set(), categories: new Set() };
         let appliedJobIds = [];
@@ -299,9 +307,22 @@
             const calculatedInitials = getInitials(name);
 
             // Apply text nodes across standard structural references
-            document.getElementById('profile-initials').textContent = calculatedInitials;
-            document.getElementById('profile-avatar').textContent = calculatedInitials;
-            document.getElementById('profile-name').textContent = name;
+            const profileInitials = document.getElementById('profile-initials');
+            const profileAvatar = document.getElementById('profile-avatar');
+            const profileName = document.getElementById('profile-name');
+
+            if (profileInitials) profileInitials.textContent = calculatedInitials;
+            if (profileAvatar) profileAvatar.textContent = calculatedInitials;
+            if (profileName) profileName.textContent = name;
+        }
+
+        function refreshUserIdentity() {
+            const stored = getStoredUser();
+            const nextName = stored?.name || "User";
+            if (nextName !== currentUserName) {
+                currentUserName = nextName;
+            }
+            initializeUserIdentity(currentUserName);
         }
 
         // Profile Initialization Engine Maps
@@ -675,11 +696,24 @@
         document.getElementById('bell-btn').addEventListener('click', () => switchView('notifications'));
         document.getElementById('complete-profile-card').addEventListener('click', () => switchView('profile'));
         document.getElementById('profile-btn').addEventListener('click', () => document.getElementById('profile-dropdown').classList.toggle('hidden'));
+        document.getElementById('dropdown-profile-link').addEventListener('click', (e) => {
+            e.preventDefault();
+            document.getElementById('profile-dropdown').classList.add('hidden');
+            switchView('profile');
+        });
 
         // Bootstrapping execution sequences
-        initializeUserIdentity(currentUserName);
+        refreshUserIdentity();
         updateProfileCardMetrics();
         switchView('jobs');
+
+        window.addEventListener('storage', (event) => {
+            if (event.key === 'hireflow_user') {
+                refreshUserIdentity();
+            }
+        });
+
+        window.addEventListener('focus', refreshUserIdentity);
     </script>
 </body>
 </html>

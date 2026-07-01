@@ -83,8 +83,8 @@
     const errorMsg = document.getElementById('signupError');
     const successMsg = document.getElementById('signupSuccess');
 
-    // Submits the finalized details once and for all
-    function handleSignup() {
+    // Submits the finalized details to the backend auth API
+    async function handleSignup() {
       clearMessages();
       
       const email = signupEmail.value.trim();
@@ -106,20 +106,28 @@
         return showError("Passwords do not match.");
       }
 
-      // Ready Data Payload for your Database API/Fetch call
-      const localUserPayload = {
-        email: email,
-        name: name,
-        password: password
-      };
+      try {
+        const data = await apiPost('/auth/signup', {
+          email,
+          name,
+          password,
+        });
 
-      showSuccess("Account created successfully! Redirecting...");
-      console.log("Success! Account payload ready to save:", localUserPayload);
+        if (data.token && data.user) {
+          localStorage.setItem('hireflow_token', data.token);
+          localStorage.setItem('hireflow_user', JSON.stringify(data.user));
+          showSuccess("Account created successfully! Redirecting...");
 
-      // Simulate transition to the app dashboard
-      setTimeout(() => { 
-        window.location.href = "dashboard.html"; 
-      }, 1500);
+          setTimeout(() => {
+            window.location.href = "dashboard.html";
+          }, 1200);
+          return;
+        }
+
+        showError(data.errors?.[0]?.msg || data.message || "Something went wrong.");
+      } catch (err) {
+        showError("Could not connect to the server. Is it running?");
+      }
     }
 
     // UI Utilities
