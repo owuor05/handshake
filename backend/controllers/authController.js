@@ -42,7 +42,6 @@ const buildAuthResponse = (user, res, statusCode = 200, message = 'Success') => 
 // POST /api/auth/signup
 // =============================================
 exports.signup = async (req, res) => {
-  // 1. Validate input
   const errors = validationResult(req);
   if (!errors.isEmpty()) {
     return res.status(400).json({ errors: errors.array() });
@@ -59,16 +58,16 @@ exports.signup = async (req, res) => {
   } = req.body;
 
   try {
-    // 2. Check for duplicate email
-    const existing = await User.findOne({ email });
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const existing = await User.findOne({ email: normalizedEmail });
     if (existing) {
       return res.status(409).json({ message: 'An account with this email already exists.' });
     }
 
-    // 3. Create user (password hashed by pre-save hook)
     const user = await User.create({
       name,
-      email,
+      email: normalizedEmail,
       password,
       authProvider: 'local',
       phoneNumber,
@@ -130,15 +129,9 @@ exports.googleAuth = async (req, res) => {
     let user = await User.findOne({ $or: [{ googleId }, { email }] });
 
     if (user) {
-      if (!user.googleId) {
-        user.googleId = googleId;
-      }
-      if (!user.name && name) {
-        user.name = name;
-      }
-      if (!user.profilePicture && profilePicture) {
-        user.profilePicture = profilePicture;
-      }
+      if (!user.googleId) user.googleId = googleId;
+      if (!user.name && name) user.name = name;
+      if (!user.profilePicture && profilePicture) user.profilePicture = profilePicture;
       if (!user.authProvider || user.authProvider === 'local') {
         user.authProvider = user.password ? 'local' : 'google';
       }
@@ -174,10 +167,9 @@ exports.login = async (req, res) => {
   const { email, password } = req.body;
 
   try {
-    // 1. Find user, explicitly select password (it's select:false in schema)
-    const user = await User.findOne({ email }).select('+password');
+    const normalizedEmail = email.trim().toLowerCase();
+    const user = await User.findOne({ email: normalizedEmail }).select('+password');
 
-    // 2. Check user exists and password matches
     if (user && user.authProvider === 'google' && !user.password) {
       return res.status(401).json({ message: 'This account uses Google sign-in. Please continue with Google.' });
     }
@@ -197,7 +189,6 @@ exports.login = async (req, res) => {
 // =============================================
 exports.getProfile = async (req, res) => {
   try {
-    // req.user set by authMiddleware
     const user = await User.findById(req.user.id);
     if (!user) {
       return res.status(404).json({ message: 'User not found.' });

@@ -1,122 +1,72 @@
-/* =============================================
-   signup.js — Signup page logic
-   ============================================= */
+const checkUrlParams = () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const status = urlParams.get('status');
+    
+    if (status === 'unregistered' || status === 'new_user_attempt') {
+        // Output your exact target warning text layout string here!
+        const errorText = "Please sign up to continue to Handshake";
+        
+        const signupMsgDiv = document.getElementById('signupMsg');
+        if (signupMsgDiv) {
+            signupMsgDiv.textContent = errorText;
+            signupMsgDiv.className = "w-full text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3 text-left block font-medium mb-4";
+        } else {
+            alert(errorText);
+        }
+        
+        const missingEmail = urlParams.get('email');
+        const signupEmailInput = document.getElementById('signupEmail');
+        if (missingEmail && signupEmailInput) {
+            signupEmailInput.value = decodeURIComponent(missingEmail);
+        }
+    }
+};
 
-// If already logged in, go to dashboard
-if (localStorage.getItem('hireflow_token')) {
-  window.location.href = 'dashboard.html';
+function showMsg(id, text, type = 'error') {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = text;
+    el.className = type === 'error' 
+        ? "w-full text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3 text-left block font-medium mb-4" 
+        : "w-full text-sm text-green-600 bg-green-50 border border-green-200 rounded-lg p-3 text-left block font-medium mb-4";
 }
 
-let emailForSignup = '';
+document.addEventListener('DOMContentLoaded', () => {
+    checkUrlParams();
 
-function updateSignupInitials() {
-  const nameInput = document.getElementById('signupName');
-  const badge = document.getElementById('signupInitialsBadge');
+    const signupForm = document.getElementById('signupForm');
+    
+    signupForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('signupEmail').value.trim();
+        const password = document.getElementById('signupPassword').value;
 
-  if (!nameInput || !badge) return;
+        try {
+            const response = await fetch('http://localhost:5000/api/auth/signup', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ email, password })
+            });
+            const data = await response.json();
 
-  const initials = nameInput.value.trim() ? getInitials(nameInput.value.trim()) : '--';
-  badge.textContent = initials;
-}
-
-/** Step 1: Validate email and move to details step */
-function handleEmailNext() {
-  hideMsg('signupError');
-
-  const emailInput = document.getElementById('signupEmail');
-  const email = emailInput.value.trim();
-
-  if (!email) {
-    showMsg('signupError', 'Please enter your email address.');
-    emailInput.classList.add('error');
-    return;
-  }
-  if (!isValidEmail(email)) {
-    showMsg('signupError', 'Please enter a valid email address.');
-    emailInput.classList.add('error');
-    return;
-  }
-
-  emailForSignup = email;
-  emailInput.classList.remove('error');
-
-  // Show step 2
-  document.getElementById('step1').classList.add('is-hidden');
-  const step2 = document.getElementById('step2');
-  step2.classList.remove('is-hidden');
-  document.getElementById('signupName').focus();
-  updateSignupInitials();
-}
-
-/** Go back to email step */
-function backToEmail() {
-  document.getElementById('step2').classList.add('is-hidden');
-  document.getElementById('step1').classList.remove('is-hidden');
-  hideMsg('signupError');
-}
-
-/** Step 2: Submit full signup */
-async function handleSignup() {
-  hideMsg('signupError');
-  hideMsg('signupSuccess');
-
-  const name = document.getElementById('signupName').value.trim();
-  const password = document.getElementById('signupPassword').value;
-  const confirm = document.getElementById('signupConfirm').value;
-
-  // Validate
-  if (!name) {
-    showMsg('signupError', 'Please enter your full name.');
-    document.getElementById('signupName').classList.add('error');
-    return;
-  }
-  if (password.length < 8) {
-    showMsg('signupError', 'Password must be at least 8 characters.');
-    document.getElementById('signupPassword').classList.add('error');
-    return;
-  }
-  if (password !== confirm) {
-    showMsg('signupError', 'Passwords do not match.');
-    document.getElementById('signupConfirm').classList.add('error');
-    return;
-  }
-
-  const submitBtn = document.querySelector('#step2 .btn-dark');
-  submitBtn.textContent = 'Creating account…';
-  submitBtn.disabled = true;
-
-  try {
-    const data = await apiPost('/auth/signup', {
-      name,
-      email: emailForSignup,
-      password,
+            if (response.ok) {
+                showMsg('signupMsg', data.message, 'success');
+            } else {
+                showMsg('signupMsg', data.message || 'Registration failed.', 'error');
+            }
+        } catch {
+            showMsg('signupMsg', 'Backend engine offline.', 'error');
+        }
     });
 
-    if (data.token && data.user) {
-      localStorage.setItem('hireflow_token', data.token);
-      localStorage.setItem('hireflow_user', JSON.stringify(data.user));
-      sessionStorage.removeItem('pending_signup_email');
-      showMsg('signupSuccess', 'Account created! Redirecting to your dashboard…', 'success');
-      setTimeout(() => { window.location.href = 'dashboard.html'; }, 900);
-    } else {
-      const errMsg = data.errors?.[0]?.msg || data.message || 'Something went wrong.';
-      showMsg('signupError', errMsg);
-      submitBtn.textContent = 'Create account';
-      submitBtn.disabled = false;
-    }
-  } catch (err) {
-    showMsg('signupError', 'Could not connect to the server. Is it running?');
-    submitBtn.textContent = 'Create account';
-    submitBtn.disabled = false;
-  }
-}
-
-// Enter key support
-document.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('signupEmail')?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') handleEmailNext();
-  });
-  document.getElementById('signupName')?.addEventListener('input', updateSignupInitials);
-  document.getElementById('signupPassword')?.addEventListener('input', hideMsg.bind(null, 'signupError'));
-  document.getElementById('signupConfirm')?.addEventListener('input', hideMsg.bind(null, 'signupError'));
+    document.getElementById('googleSignupBtn')?.addEventListener('click', async (e) => {
+        e.preventDefault();
+        try {
+            const response = await fetch('http://localhost:5000/api/auth/google');
+            const data = await response.json();
+            if (response.ok && data.url) window.location.href = data.url;
+        } catch {
+            showMsg('signupMsg', 'Backend engine offline.', 'error');
+        }
+    });
 });

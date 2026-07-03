@@ -1,63 +1,120 @@
-// server.js — Express app entry point
-require('dotenv').config();
+import express from 'express';
+import cors from 'cors';
+import { createClient } from '@supabase/supabase-js';
+import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
-const express = require('express');
-const cors = require('cors');
-const helmet = require('helmet');
-const cookieParser = require('cookie-parser');
-const connectDB = require('./config/db');
-const authRoutes = require('./routes/authRoutes');
-const userRoutes = require('./routes/userRoutes');
-
-// ---- Connect to MongoDB ----
-connectDB();
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+dotenv.config({ path: path.resolve(__dirname, '.env') });
 
 const app = express();
+app.use(cors());
+app.use(express.json());
 
-// ---- Security middleware ----
-app.use(helmet());
+const supabaseUrl = process.env.SUPABASE_URL || 'https://zidcnigvdbefnnycocvk.supabase.co';
+const supabaseKey = process.env.SUPABASE_ANON_KEY;
 
-// ---- CORS (allow frontend origin) ----
-app.use(cors({
-  origin: [
-    'http://localhost:3000',
-    'http://127.0.0.1:3000',
-    'http://localhost:5500',   // VS Code Live Server default
-    'http://127.0.0.1:5500',
-    'null',                    // file:// origin for direct open
-  ],
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-  credentials: true,
-}));
+if (!supabaseKey) {
+    console.error("❌ ERROR: SUPABASE_ANON_KEY is missing from your .env file!");
+    process.exit(1);
+}
 
-// ---- Body parsers ----
-app.use(express.json({ limit: '10kb' }));
-app.use(express.urlencoded({ extended: true }));
-app.use(cookieParser());
+const supabase = createClient(supabaseUrl, supabaseKey);
 
-// ---- Routes ----
-app.use('/api/auth', authRoutes);
-app.use('/api/users', userRoutes);
+// NEW ENDPOINT: Checks if an email exists in your system before password input
+app.get('/api/auth/check-user', async (req, res) => {
+    const email = req.query.email;
+    if (!email) return res.status(400).json({ message: 'Email parameter required.' });
 
-// ---- Health check ----
-app.get('/', (req, res) => {
-  res.json({ status: 'HireFlow API is running 🚀', version: '1.0.0' });
+    try {
+        // Pings Supabase authorization endpoint to find if the user has a profile record
+        const { data, error } = await supabase.auth.signInWithPassword({
+            email: email,
+            password: 'a-dummy-incorrect-password-check-string'
+        });
+
+        // If it returns 'Invalid login credentials', it means the account DOES exist, but the password failed.
+        if (error && error.message === 'Invalid login credentials') {
+            return res.status(200).json({ exists: true });
+        }
+
+        // If it specifically says 'Email not confirmed' or 'User not found', they are completely new
+        return res.status(404).json({ exists: false, message: 'User not registered.' });
+    } catch (err) {
+        return res.status(500).json({ message: 'Internal lookup engine error.' });
+    }
 });
 
-// ---- 404 handler ----
-app.use((req, res) => {
-  res.status(404).json({ message: 'Route not found.' });
+// Google OAuth Initiation Endpoint
+app.get('/api/auth/google', async (req, res) => {
+    try {
+        const { data, error } = await supabase.auth.signInWithOAuth({
+            provider: 'google',
+            options: {
+                redirectTo: 'http://localhost:5000/api/auth/callback',
+            },
+        });
+        if (error) throw error;
+        res.status(200).json({ url: data.url });
+    } catch (err) {
+        res.status(500).json({ message: 'Failed to initialize Google pathway.', error: err.message });
+    }
 });
 
-// ---- Global error handler ----
-app.use((err, req, res, next) => {
-  console.error(err.stack);
-  res.status(500).json({ message: 'Something went wrong on the server.' });
+// The Smart Auth Callback Router
+app.get('/api/auth/callback', async (req, res) => {
+    const code = req.query.code;
+    if (!code) return res.redirect('http://127.0.0.1:5500/frontend/login.html?error=missing_code');
+
+    try {
+        const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+        if (error) throw error;
+
+        const session = data.session;
+        const user = data.user;
+
+        if (session && user) {
+            const isBrandNewAccount = user.created_at === user.last_sign_in_at;
+            if (isBrandNewAccount) {
+                const tempClient = createClient(supabaseUrl, supabaseKey, { auth: { persistSession: false } });
+                await tempClient.auth.signOut();
+                return res.redirect(`http://127.0.0.1:5500/frontend/signup.html?status=new_user_attempt&email=${encodeURIComponent(user.email)}`);
+            } else {
+                return res.redirect(`http://127.0.0.1:5500/frontend/dashboard.html#access_token=${session.access_token}&email=${encodeURIComponent(user.email)}`);
+            }
+        }
+        res.redirect('http://127.0.0.1:5500/frontend/login.html');
+    } catch (err) {
+        res.redirect('http://127.0.0.1:5500/frontend/signup.html?status=new_user_attempt');
+    }
 });
 
-// ---- Start server ----
+// Email/Password Login Endpoint
+app.post('/api/auth/login', async (req, res) => {
+    const { email, password } = req.body;
+    try {
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) return res.status(400).json({ message: error.message });
+        res.status(200).json({ token: data.session.access_token, user: data.user });
+    } catch (err) {
+        res.status(500).json({ message: 'Server communication error.' });
+    }
+});
+
+// Email/Password Signup Endpoint
+app.post('/api/auth/signup', async (req, res) => {
+    const { email, password } = req.body;
+    try {
+        const { data, error } = await supabase.auth.signUp({ email, password });
+        if (error) return res.status(400).json({ message: error.message });
+        res.status(201).json({ message: 'Registration successful! Check email for verification link.' });
+    } catch (err) {
+        res.status(500).json({ message: 'Server communication error.' });
+    }
+});
+
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => {
-  console.log(`🚀  Server running on http://localhost:${PORT}`);
+    console.log(`🚀 Server running securely on http://localhost:${PORT}`);
 });

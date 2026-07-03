@@ -85,7 +85,7 @@
                     </button>
                     <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-lg shadow-lg border border-gray-200 py-2 text-[14px] text-gray-800 z-50">
                         <a href="#" id="dropdown-profile-link" class="block px-4 py-2.5 hover:bg-gray-50 transition">Profile</a>
-                        <a href="login.html" class="block px-4 py-2.5 hover:bg-gray-50 transition border-t">Log out</a>
+                        <a href="#" id="dashboard-logout-btn" class="block px-4 py-2.5 hover:bg-gray-50 transition border-t text-red-600 font-medium">Log out</a>
                     </div>
                 </div>
             </div>
@@ -270,7 +270,7 @@
                 
                 <div class="flex-1 h-full overflow-y-auto p-8 bg-white max-w-2xl">
                     <div id="editable-sections-container" class="space-y-6 pb-24">
-                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -278,15 +278,27 @@
     </main>
 
     <script>
-        // Global State Parameters
-        // Change this variable value to update names dynamically across the dashboard
-        let currentUserName = "Philip Mwanga";
+        // --- DYNAMIC USER IDENTITY EXTRACTION SYSTEM ---
+        const loggedInEmail = localStorage.getItem('userEmail') || "guest@handshake.org";
+
+        // Converts email prefix to standard formatted title names (e.g. davidbennett -> David Bennett)
+        function deriveNameFromEmail(email) {
+            const prefix = email.split('@')[0].replace(/[0-9]/g, ''); 
+            const parts = prefix.split(/[\._\-]/); 
+            
+            if (parts.length >= 2 && parts[1] !== "") {
+                return parts.map(p => p.charAt(0).toUpperCase() + p.slice(1)).join(' ');
+            }
+            return prefix.charAt(0).toUpperCase() + prefix.slice(1);
+        }
+
+        let currentUserName = deriveNameFromEmail(loggedInEmail);
 
         let jobFiltersState = { types: new Set(), locations: new Set(), categories: new Set() };
         let appliedJobIds = [];
-        let hasPaidForJobs = false; // Persistent memory gate checker for jobs board access
+        let hasPaidForJobs = false; 
 
-        // Helper engine to extract initials automatically from any given full name string string
+        // Helper engine to extract initials automatically from any given full name string
         function getInitials(name) {
             if (!name) return "UN";
             const pieces = name.trim().split(/\s+/);
@@ -424,31 +436,28 @@
         function normalizeText(value) { return (value || '').toLowerCase(); }
         function getJobSearchText(job) { return [job.title, job.company, job.location, job.category, ...(job.skills || [])].join(' ').toLowerCase(); }
 
+        // --- FILTERING AND PACKAGING EXECUTION LOOPS ---
         function sortJobList(list, sortKey) {
             const sorted = [...list];
             if (sortKey === 'newest') return sorted.sort((a, b) => new Date(b.posted) - new Date(a.posted));
             return sorted.sort((a, b) => b.score - a.score);
         }
 
-        // --- EXPLICIT PAYSTACK LIVE POP INLINING GATE ENGINE ---
         function payWithPaystack() {
             let handler = PaystackPop.setup({
-                key: 'pk_live_7da6fa8265dfc03b76d51b27391e3e43cd82ca7d', // Your live public key token
-                email: 'no-reply@support.handshake.org', // no-reply@support.handshake.org profile link routing parameters
-                amount: 50000, // KES 500.00 in minor units
+                key: 'pk_live_7da6fa8265dfc03b76d51b27391e3e43cd82ca7d', 
+                email: loggedInEmail, 
+                amount: 50000, 
                 currency: 'KES',
                 ref: 'GATE_' + Math.floor((Math.random() * 1000000000) + 1), 
                 callback: function(response){
-                    // Triggers when payment clears successfully
                     hasPaidForJobs = true;
                     
-                    // Expose the global alert header banner confirmation indicators
                     const banner = document.getElementById('global-alert-banner');
                     const alertText = document.getElementById('global-alert-text');
                     alertText.innerHTML = `<strong>Payment successful!</strong> Premium access unlocked. Transaction Ref: ${response.reference}`;
                     banner.classList.remove('hidden');
 
-                    // Instantly collapse the paywall dashboard element window frame parameters
                     document.getElementById('jobs-paywall-screen').classList.add('hidden');
                     document.getElementById('jobs-secured-content').classList.remove('hidden');
                     renderJobs();
@@ -532,7 +541,6 @@
         }
 
         function renderJobs() {
-            // Block data mapping loop from drawing nodes if gate conditions aren't initialized
             if (!hasPaidForJobs) {
                 document.getElementById('jobs-paywall-screen').classList.remove('hidden');
                 document.getElementById('jobs-secured-content').classList.add('hidden');
@@ -675,6 +683,19 @@
         document.getElementById('bell-btn').addEventListener('click', () => switchView('notifications'));
         document.getElementById('complete-profile-card').addEventListener('click', () => switchView('profile'));
         document.getElementById('profile-btn').addEventListener('click', () => document.getElementById('profile-dropdown').classList.toggle('hidden'));
+
+        // --- EXPLICIT LOGOUT PIPELINE ACTION ENGINE ---
+        const logoutLink = document.getElementById('dashboard-logout-btn');
+        if (logoutLink) {
+            logoutLink.addEventListener('click', (e) => {
+                e.preventDefault(); 
+                localStorage.removeItem('hireflow_token');
+                localStorage.removeItem('userEmail');
+                localStorage.removeItem('hireflow_user');
+                sessionStorage.clear();
+                window.location.replace('login.html');
+            });
+        }
 
         // Bootstrapping execution sequences
         initializeUserIdentity(currentUserName);
