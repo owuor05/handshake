@@ -22,24 +22,21 @@ if (!supabaseKey) {
 
 const supabase = createClient(supabaseUrl, supabaseKey);
 
-// NEW ENDPOINT: Checks if an email exists in your system before password input
+// Endpoint: Checks if an email exists in your system before password input
 app.get('/api/auth/check-user', async (req, res) => {
     const email = req.query.email;
     if (!email) return res.status(400).json({ message: 'Email parameter required.' });
 
     try {
-        // Pings Supabase authorization endpoint to find if the user has a profile record
         const { data, error } = await supabase.auth.signInWithPassword({
             email: email,
             password: 'a-dummy-incorrect-password-check-string'
         });
 
-        // If it returns 'Invalid login credentials', it means the account DOES exist, but the password failed.
         if (error && error.message === 'Invalid login credentials') {
             return res.status(200).json({ exists: true });
         }
 
-        // If it specifically says 'Email not confirmed' or 'User not found', they are completely new
         return res.status(404).json({ exists: false, message: 'User not registered.' });
     } catch (err) {
         return res.status(500).json({ message: 'Internal lookup engine error.' });
@@ -102,13 +99,29 @@ app.post('/api/auth/login', async (req, res) => {
     }
 });
 
-// Email/Password Signup Endpoint
+// Email/Password Signup Endpoint with Auto-Session Passback
 app.post('/api/auth/signup', async (req, res) => {
-    const { email, password } = req.body;
+    const { email, password, name } = req.body;
     try {
-        const { data, error } = await supabase.auth.signUp({ email, password });
+        const { data, error } = await supabase.auth.signUp({ 
+            email, 
+            password,
+            options: {
+                data: { full_name: name || '' }
+            }
+        });
         if (error) return res.status(400).json({ message: error.message });
-        res.status(201).json({ message: 'Registration successful! Check email for verification link.' });
+        
+        // If email confirmation is disabled, Supabase returns a live session instantly
+        if (data.session) {
+            return res.status(201).json({ 
+                message: 'Registration successful!', 
+                token: data.session.access_token,
+                user: data.user 
+            });
+        }
+        
+        res.status(201).json({ message: 'Registration initial link processed successfully.' });
     } catch (err) {
         res.status(500).json({ message: 'Server communication error.' });
     }
