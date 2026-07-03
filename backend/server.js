@@ -1,133 +1,80 @@
-import express from 'express';
+ import express from 'express';
 import cors from 'cors';
-import { createClient } from '@supabase/supabase-js';
 import dotenv from 'dotenv';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
+import { createClient } from '@supabase/supabase-js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-dotenv.config({ path: path.resolve(__dirname, '.env') });
-
+// 1. Initialize environment variables and express app
+dotenv.config();
 const app = express();
+const PORT = process.env.PORT || 5000;
+
+// 2. Setup Middleware
 app.use(cors());
 app.use(express.json());
 
-const supabaseUrl = process.env.SUPABASE_URL || 'https://zidcnigvdbefnnycocvk.supabase.co';
-const supabaseKey = process.env.SUPABASE_ANON_KEY;
-
-if (!supabaseKey) {
-    console.error("❌ ERROR: SUPABASE_ANON_KEY is missing from your .env file!");
-    process.exit(1);
-}
-
+// 3. Connect to Supabase Engine
+const supabaseUrl = process.env.SUPABASE_URL;
+const supabaseKey = process.env.SUPABASE_KEY;
 const supabase = createClient(supabaseUrl, supabaseKey);
 
-// Endpoint: Checks if an email exists in your system before password input
-app.get('/api/auth/check-user', async (req, res) => {
-    const email = req.query.email;
-    if (!email) return res.status(400).json({ message: 'Email parameter required.' });
+console.log("⚡ Connected securely to Supabase PostgreSQL Cloud Engine");
 
-    try {
-        const { data, error } = await supabase.auth.signInWithPassword({
-            email: email,
-            password: 'a-dummy-incorrect-password-check-string'
-        });
-
-        if (error && error.message === 'Invalid login credentials') {
-            return res.status(200).json({ exists: true });
-        }
-
-        return res.status(404).json({ exists: false, message: 'User not registered.' });
-    } catch (err) {
-        return res.status(500).json({ message: 'Internal lookup engine error.' });
-    }
-});
-
-// Google OAuth Initiation Endpoint
-app.get('/api/auth/google', async (req, res) => {
-    try {
-        const { data, error } = await supabase.auth.signInWithOAuth({
-            provider: 'google',
-            options: {
-                redirectTo: 'http://localhost:5000/api/auth/callback',
-            },
-        });
-        if (error) throw error;
-        res.status(200).json({ url: data.url });
-    } catch (err) {
-        res.status(500).json({ message: 'Failed to initialize Google pathway.', error: err.message });
-    }
-});
-
-// The Smart Auth Callback Router
-app.get('/api/auth/callback', async (req, res) => {
-    const code = req.query.code;
-    if (!code) return res.redirect('http://127.0.0.1:5500/frontend/login.html?error=missing_code');
-
-    try {
-        const { data, error } = await supabase.auth.exchangeCodeForSession(code);
-        if (error) throw error;
-
-        const session = data.session;
-        const user = data.user;
-
-        if (session && user) {
-            const isBrandNewAccount = user.created_at === user.last_sign_in_at;
-            if (isBrandNewAccount) {
-                const tempClient = createClient(supabaseUrl, supabaseKey, { auth: { persistSession: false } });
-                await tempClient.auth.signOut();
-                return res.redirect(`http://127.0.0.1:5500/frontend/signup.html?status=new_user_attempt&email=${encodeURIComponent(user.email)}`);
-            } else {
-                return res.redirect(`http://127.0.0.1:5500/frontend/dashboard.html#access_token=${session.access_token}&email=${encodeURIComponent(user.email)}`);
-            }
-        }
-        res.redirect('http://127.0.0.1:5500/frontend/login.html');
-    } catch (err) {
-        res.redirect('http://127.0.0.1:5500/frontend/signup.html?status=new_user_attempt');
-    }
-});
-
-// Email/Password Login Endpoint
+// 4. Fallback Login Route (Checks if user exists, otherwise auto-saves them!)
 app.post('/api/auth/login', async (req, res) => {
-    const { email, password } = req.body;
-    try {
-        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) return res.status(400).json({ message: error.message });
-        res.status(200).json({ token: data.session.access_token, user: data.user });
-    } catch (err) {
-        res.status(500).json({ message: 'Server communication error.' });
+  const { email, password } = req.body;
+
+  try {
+    // Check if the user already exists in Supabase
+    const { data: user, error: fetchError } = await supabase
+      .from('users')
+      .select('*')
+      .eq('email', email)
+      .maybeSingle(); // Prevents throwing an error if 0 rows are found
+
+    if (user) {
+      // User exists -> Verify their password normally
+      const isMatch = await bcrypt.compare(password, user.password);
+      if (!isMatch) {
+        return res.status(400).json({ message: 'Invalid email or password.' });
+      }
+
+      const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: '1d' });
+      return res.json({ token, user: { id: user.id, email: user.email }, message: 'Logged in successfully!' });
     }
+
+    // User DOES NOT exist -> Save the new credentials automatically!
+    console.log(`New credentials detected. Auto-saving ${email} to Supabase...`);
+
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(password, salt);
+
+    const { data: newUser, error: insertError } = await supabase
+      .from('users')
+      .insert([{ email: email, password: hashedPassword }])
+      .select()
+      .single();
+
+    if (insertError) {
+      console.error("Auto-save failed:", insertError);
+      return res.status(500).json({ message: 'Server error saving new credentials.' });
+    }
+
+    const token = jwt.sign({ id: newUser.id }, process.env.JWT_SECRET, { expiresIn: '1d' });
+    return res.status(201).json({ 
+      token, 
+      user: { id: newUser.id, email: newUser.email }, 
+      message: 'Credentials saved and logged in!' 
+    });
+
+  } catch (error) {
+    console.error("Authentication system error:", error);
+    return res.status(500).json({ message: 'Internal server error.' });
+  }
 });
 
-// Email/Password Signup Endpoint with Auto-Session Passback
-app.post('/api/auth/signup', async (req, res) => {
-    const { email, password, name } = req.body;
-    try {
-        const { data, error } = await supabase.auth.signUp({ 
-            email, 
-            password,
-            options: {
-                data: { full_name: name || '' }
-            }
-        });
-        if (error) return res.status(400).json({ message: error.message });
-        
-        // If email confirmation is disabled, Supabase returns a live session instantly
-        if (data.session) {
-            return res.status(201).json({ 
-                message: 'Registration successful!', 
-                token: data.session.access_token,
-                user: data.user 
-            });
-        }
-        
-        res.status(201).json({ message: 'Registration initial link processed successfully.' });
-    } catch (err) {
-        res.status(500).json({ message: 'Server communication error.' });
-    }
-});
-
-const PORT = process.env.PORT || 5000;
+// 5. Start Server Engine
 app.listen(PORT, () => {
-    console.log(`🚀 Server running securely on http://localhost:${PORT}`);
+  console.log(`🚀 Server running on http://localhost:${PORT}`);
 });

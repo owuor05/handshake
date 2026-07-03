@@ -1,123 +1,134 @@
+/* =============================================
+   login.js — Login page logic (Direct Server Sync)
+   ============================================= */
+
 if (localStorage.getItem('hireflow_token')) {
-    window.location.href = 'dashboard.html';
+  window.location.href = 'dashboard.html';
+}
+
+const pendingSignupEmail = sessionStorage.getItem('pending_signup_email');
+if (pendingSignupEmail) {
+  document.addEventListener('DOMContentLoaded', () => {
+    const loginEmail = document.getElementById('loginEmail');
+    if (loginEmail && !loginEmail.value) {
+      loginEmail.value = pendingSignupEmail;
+    }
+    sessionStorage.removeItem('pending_signup_email');
+  });
 }
 
 let emailSubmitted = false;
-let verifiedEmailCache = '';
+let verifiedEmailCache = ''; 
 
+// Helper function to validate email strings locally
+function isValidEmail(email) {
+  const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return re.test(email);
+}
+
+// Visual helpers matching your layout definitions
 function showMsg(id, text, type = 'error') {
-    const el = document.getElementById(id);
-    if (!el) return;
+  const el = document.getElementById(id);
+  if (el) {
     el.textContent = text;
-    el.classList.remove('hidden');
-    
-    if (type === 'error') {
-        el.className = "w-full text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3 text-left block font-medium mb-1";
-    } else if (type === 'info') {
-        el.className = "w-full text-sm text-blue-600 bg-blue-50 border border-blue-200 rounded-lg p-3 text-left block font-medium mb-1";
-    } else {
-        el.className = "w-full text-sm text-green-600 bg-green-50 border border-green-200 rounded-lg p-3 text-left block font-medium mb-1";
-    }
+    el.className = `msg ${type}`;
+    el.style.display = 'block';
+  }
+}
+
+function hideMsg(id) {
+  const el = document.getElementById(id);
+  if (el) el.style.display = 'none';
 }
 
 async function handleContinue() {
-    const emailInput = document.getElementById('loginEmail');
-    const passwordInput = document.getElementById('loginPassword');
-    const continueBtn = document.getElementById('continueBtn');
-    const passSection = document.getElementById('passwordSection');
+  hideMsg('loginError');
+  hideMsg('loginSuccess');
+
+  const emailInput = document.getElementById('loginEmail');
+  const passwordInput = document.getElementById('loginPassword');
+  const continueBtn = document.getElementById('continueBtn');
+
+  // Step 1: Validate email format and reveal password field
+  if (!emailSubmitted) {
+    const email = emailInput.value.trim();
+
+    if (!email) {
+      showMsg('loginError', 'Please enter your email address.');
+      emailInput.classList.add('error');
+      return;
+    }
+    if (!isValidEmail(email)) {
+      showMsg('loginError', 'Please enter a valid email address.');
+      emailInput.classList.add('error');
+      return;
+    }
     
-    if (!emailInput || !continueBtn) return;
+    emailInput.classList.remove('error');
+    verifiedEmailCache = email.toLowerCase(); 
 
-    // --- PHASE 1: Verify Email Registry ---
-    if (!emailSubmitted) {
-        const email = emailInput.value.trim();
-        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-            showMsg('loginError', 'Please enter a valid email address.', 'error');
-            return;
-        }
-        
-        continueBtn.textContent = 'Checking…';
-        continueBtn.disabled = true;
+    document.getElementById('passwordSection')?.classList.remove('is-hidden');
+    passwordInput.focus();
+    continueBtn.textContent = 'Log in';
+    emailSubmitted = true;
+    return;
+  }
 
-        try {
-            const response = await fetch(`http://localhost:5000/api/auth/check-user?email=${encodeURIComponent(email)}`);
-            
-            if (response.status === 404) {
-                // If unregistered new user, route straight away to signup with the exact text layout parameters
-                window.location.href = `signup.html?status=new_user_attempt&email=${encodeURIComponent(email)}`;
-                return;
-            }
+  // Step 2: Extract password and send cached email to backend
+  const password = passwordInput.value;
 
-            // Existing User: Remove the is-hidden structural class cleanly
-            verifiedEmailCache = email.toLowerCase();
-            if (passSection) {
-                passSection.classList.remove('is-hidden');
-            }
-            if (passwordInput) {
-                passwordInput.focus();
-            }
-            
-            showMsg('loginError', 'Please input your password.', 'info');
-            continueBtn.textContent = 'Log in';
-            emailSubmitted = true;
-            continueBtn.disabled = false;
-            
-        } catch (err) {
-            showMsg('loginError', 'Could not connect to authentication server.', 'error');
-            continueBtn.textContent = 'Continue with email';
-            continueBtn.disabled = false;
-        }
-        return;
+  if (!password) {
+    showMsg('loginError', 'Please enter your password.');
+    passwordInput.classList.add('error');
+    return;
+  }
+
+  continueBtn.textContent = 'Logging in…';
+  continueBtn.disabled = true;
+
+  try {
+    // Clean direct routing pointing to your live local Node engine
+    const response = await fetch('http://localhost:5000/api/auth/login', {
+      method: 'POST',
+      headers: { 
+        'Content-Type': 'application/json' 
+      },
+      body: JSON.stringify({ email: verifiedEmailCache, password })
+    });
+
+    const data = await response.json();
+
+    if (response.ok && data.token) {
+      // Save primary authentication credentials
+      localStorage.setItem('hireflow_token', data.token);
+      
+      // Save the email address specifically for the dynamic initials function
+      localStorage.setItem('userEmail', verifiedEmailCache);
+      
+      if (data.user) {
+        localStorage.setItem('hireflow_user', JSON.stringify(data.user));
+      }
+      
+      showMsg('loginSuccess', 'Login successful! Redirecting…', 'success');
+      setTimeout(() => { window.location.href = 'dashboard.html'; }, 800);
+    } else {
+      const errMsg = data?.message || 'Invalid email or password.';
+      showMsg('loginError', errMsg);
+      continueBtn.textContent = 'Log in';
+      continueBtn.disabled = false;
     }
-
-    // --- PHASE 2: Core Password Verification ---
-    const password = passwordInput ? passwordInput.value : '';
-    if (!password) {
-        showMsg('loginError', 'Please enter your password.', 'error');
-        return;
-    }
-
-    continueBtn.textContent = 'Logging in…';
-    continueBtn.disabled = true;
-
-    try {
-        const response = await fetch('http://localhost:5000/api/auth/login', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email: verifiedEmailCache, password })
-        });
-        const data = await response.json();
-
-        if (response.ok && data.token) {
-            localStorage.setItem('hireflow_token', data.token);
-            localStorage.setItem('userEmail', verifiedEmailCache);
-            window.location.href = 'dashboard.html';
-        } else {
-            showMsg('loginError', data.message || 'Invalid credentials.', 'error');
-            continueBtn.textContent = 'Log in';
-            continueBtn.disabled = false;
-        }
-    } catch {
-        showMsg('loginError', 'Server communication error.', 'error');
-        continueBtn.textContent = 'Log in';
-        continueBtn.disabled = false;
-    }
+  } catch (err) {
+    showMsg('loginError', 'Could not connect to the server.');
+    continueBtn.textContent = 'Log in';
+    continueBtn.disabled = false;
+  }
 }
 
 document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('continueBtn')?.addEventListener('click', (e) => {
-        e.preventDefault();
-        handleContinue();
-    });
-
-    document.getElementById('googleBtn')?.addEventListener('click', async (e) => {
-        e.preventDefault();
-        try {
-            const response = await fetch('http://localhost:5000/api/auth/google');
-            const data = await response.json();
-            if (response.ok && data.url) window.location.href = data.url;
-        } catch {
-            showMsg('loginError', 'Backend engine offline.', 'error');
-        }
-    });
+  document.getElementById('loginEmail')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleContinue();
+  });
+  document.getElementById('loginPassword')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') handleContinue();
+  });
 });
