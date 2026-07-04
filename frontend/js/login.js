@@ -1,6 +1,6 @@
-/* =============================================
-   login.js — Login page logic (Direct Server Sync)
-   ============================================= */
+/* =====================================================================
+   login.js — Login page logic (Direct Server Sync & Tailwind Managed)
+   ===================================================================== */
 
 if (localStorage.getItem('hireflow_token')) {
   window.location.href = 'dashboard.html';
@@ -26,19 +26,24 @@ function isValidEmail(email) {
   return re.test(email);
 }
 
-// Visual helpers matching your layout definitions
+// Visual helpers mapped natively to your Tailwind utility classes (.is-hidden)
 function showMsg(id, text, type = 'error') {
   const el = document.getElementById(id);
   if (el) {
     el.textContent = text;
-    el.className = `msg ${type}`;
-    el.style.display = 'block';
+    el.classList.remove('is-hidden'); 
+    
+    if (type === 'success') {
+      el.className = "w-full text-sm text-green-600 bg-green-50 border border-green-200 rounded-lg p-3 text-left";
+    } else {
+      el.className = "w-full text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg p-3 text-left";
+    }
   }
 }
 
 function hideMsg(id) {
   const el = document.getElementById(id);
-  if (el) el.style.display = 'none';
+  if (el) el.classList.add('is-hidden'); 
 }
 
 async function handleContinue() {
@@ -55,16 +60,16 @@ async function handleContinue() {
 
     if (!email) {
       showMsg('loginError', 'Please enter your email address.');
-      emailInput.classList.add('error');
+      emailInput.classList.add('border-red-500');
       return;
     }
     if (!isValidEmail(email)) {
       showMsg('loginError', 'Please enter a valid email address.');
-      emailInput.classList.add('error');
+      emailInput.classList.add('border-red-500');
       return;
     }
     
-    emailInput.classList.remove('error');
+    emailInput.classList.remove('border-red-500');
     verifiedEmailCache = email.toLowerCase(); 
 
     document.getElementById('passwordSection')?.classList.remove('is-hidden');
@@ -79,7 +84,7 @@ async function handleContinue() {
 
   if (!password) {
     showMsg('loginError', 'Please enter your password.');
-    passwordInput.classList.add('error');
+    passwordInput.classList.add('border-red-500');
     return;
   }
 
@@ -87,7 +92,6 @@ async function handleContinue() {
   continueBtn.disabled = true;
 
   try {
-    // Clean direct routing pointing to your live local Node engine
     const response = await fetch('http://localhost:5000/api/auth/login', {
       method: 'POST',
       headers: { 
@@ -99,10 +103,7 @@ async function handleContinue() {
     const data = await response.json();
 
     if (response.ok && data.token) {
-      // Save primary authentication credentials
       localStorage.setItem('hireflow_token', data.token);
-      
-      // Save the email address specifically for the dynamic initials function
       localStorage.setItem('userEmail', verifiedEmailCache);
       
       if (data.user) {
@@ -124,11 +125,27 @@ async function handleContinue() {
   }
 }
 
+// Event Listener Mapping for Buttons and Inputs
 document.addEventListener('DOMContentLoaded', () => {
+  // Bind continue button click event directly
+  document.getElementById('continueBtn')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    handleContinue();
+  });
+
+  // 🟢 CLEANED: Blown away the click listener interceptor entirely so anchor link goes out 100% natively
+
+  // Handle physical Enter key triggers safely across inputs
   document.getElementById('loginEmail')?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') handleContinue();
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleContinue();
+    }
   });
   document.getElementById('loginPassword')?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') handleContinue();
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      handleContinue();
+    }
   });
 });

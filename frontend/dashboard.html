@@ -8,114 +8,135 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://js.paystack.co/v1/inline.js"></script>
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
         body { font-family: 'Inter', sans-serif; }
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
     </style>
 </head>
-<body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col lg:flex-row overflow-x-hidden">
+<body class="bg-gray-50 text-gray-800 min-h-screen flex flex-col lg:flex-row overflow-x-hidden antialiased">
 
+    <!-- Sidebar Layout Container -->
     <aside class="w-full lg:w-[240px] bg-white border-b lg:border-b-0 lg:border-r border-gray-200 flex flex-col justify-between flex-shrink-0 z-50 relative lg:h-screen order-2 lg:order-none">
         <div>
-            <div class="p-4">
-                <div class="w-10 h-10 rounded-full bg-[#DFFF3A] flex items-center justify-center shadow-sm">
+            <!-- Logo Header -->
+            <div class="p-5">
+                <div class="w-10 h-10 rounded-xl bg-[#DFFF3A] flex items-center justify-center shadow-sm transition-transform hover:scale-105 duration-200">
                     <span class="text-[#0F1B33] font-black text-2xl italic leading-none" style="transform: skewX(-15deg); display: inline-block;">H</span>
                 </div>
             </div>
 
-            <nav class="mt-2 px-2 space-y-0.5 text-sm font-medium">
-                <a href="#" id="nav-jobs" class="nav-link flex items-center px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-md">
-                    <i class="fa-solid fa-briefcase w-5 text-center mr-2"></i> Jobs
+            <!-- Navigation Links System -->
+            <nav class="mt-2 px-3 space-y-1 text-sm font-medium">
+                <a href="#" id="nav-jobs" class="nav-link flex items-center px-3 py-2.5 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-lg transition duration-200 group">
+                    <i class="fa-solid fa-briefcase w-5 text-center mr-2.5 text-gray-400 group-hover:text-gray-600 transition duration-200"></i> Jobs
                 </a>
-                <a href="#" id="nav-explore" class="nav-link flex items-center px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-md">
-                    <i class="fa-regular fa-compass w-5 text-center mr-2"></i> Explore
+                <a href="#" id="nav-explore" class="nav-link flex items-center px-3 py-2.5 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-lg transition duration-200 group">
+                    <i class="fa-regular fa-compass w-5 text-center mr-2.5 text-gray-400 group-hover:text-gray-600 transition duration-200"></i> Explore
                 </a>
-                <a href="#" id="nav-inbox" class="nav-link flex items-center px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-md mb-4 border-b border-gray-100 pb-4">
-                    <i class="fa-regular fa-envelope w-5 text-center mr-2"></i> Inbox
+                <a href="#" id="nav-inbox" class="nav-link flex items-center px-3 py-2.5 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-lg transition duration-200 group mb-6 border-b border-gray-100 pb-4">
+                    <i class="fa-regular fa-envelope w-5 text-center mr-2.5 text-gray-400 group-hover:text-gray-600 transition duration-200"></i> Inbox
                 </a>
                 
-                <a href="#" id="nav-feed" class="nav-link flex items-center px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-md mt-4">
-                    <i class="fa-regular fa-window-maximize w-5 text-center mr-2"></i> Feed
+                <a href="#" id="nav-feed" class="nav-link flex items-center px-3 py-2.5 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-lg transition duration-200 group mt-4">
+                    <i class="fa-regular fa-window-maximize w-5 text-center mr-2.5 text-gray-400 group-hover:text-gray-600 transition duration-200"></i> Feed
                 </a>
-                <a href="#" id="nav-ai-showcase" class="nav-link flex items-center px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-md justify-between">
+                <a href="#" id="nav-ai-showcase" class="nav-link flex items-center px-3 py-2.5 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-lg transition duration-200 group justify-between">
                     <div class="flex items-center">
-                        <i class="fa-solid fa-rocket w-5 text-center mr-2"></i> AI showcase
+                        <i class="fa-solid fa-rocket w-5 text-center mr-2.5 text-gray-400 group-hover:text-gray-600 transition duration-200"></i> AI showcase
                     </div>
                 </a>
-                <a href="#" id="nav-events" class="nav-link flex items-center px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-md">
-                    <i class="fa-regular fa-calendar w-5 text-center mr-2"></i> Events
+                <a href="#" id="nav-events" class="nav-link flex items-center px-3 py-2.5 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-lg transition duration-200 group">
+                    <i class="fa-regular fa-calendar w-5 text-center mr-2.5 text-gray-400 group-hover:text-gray-600 transition duration-200"></i> Events
                 </a>
-                <a href="#" id="nav-employers" class="nav-link flex items-center px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-md">
-                    <i class="fa-regular fa-building w-5 text-center mr-2"></i> Employers
+                <a href="#" id="nav-employers" class="nav-link flex items-center px-3 py-2.5 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-lg transition duration-200 group">
+                    <i class="fa-regular fa-building w-5 text-center mr-2.5 text-gray-400 group-hover:text-gray-600 transition duration-200"></i> Employers
                 </a>
             </nav>
         </div>
 
+        <!-- Metric Profile Card Element -->
         <div class="p-4 border-t border-gray-200">
-            <button id="complete-profile-card" class="w-full text-left border border-gray-200 rounded-lg p-4 mb-4 hover:bg-gray-50 transition cursor-pointer">
-                <div class="w-12 h-12 rounded-full border-4 border-gray-100 flex items-center justify-center font-semibold text-gray-700 mb-2 relative">
-                    <span id="profile-card-ratio">0/8</span>
-                    <svg class="absolute top-[-4px] left-[-4px] w-12 h-12 rotate-[-90deg]" viewBox="0 0 36 36">
-                        <path id="profile-card-svg-fill" class="text-blue-600 transition-all duration-300" stroke-dasharray="0, 100" stroke-width="3" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
-                    </svg>
+            <button id="complete-profile-card" class="w-full text-left bg-gray-50 border border-gray-200 rounded-xl p-4 mb-4 hover:bg-white hover:border-gray-300 transition duration-200 cursor-pointer group shadow-sm">
+                <div class="flex items-center gap-4">
+                    <div class="w-11 h-11 rounded-full border-4 border-white shadow-sm bg-white flex items-center justify-center font-bold text-gray-700 relative flex-shrink-0">
+                        <span id="profile-card-ratio" class="text-xs">0/8</span>
+                        <svg class="absolute top-[-4px] left-[-4px] w-11 h-11 rotate-[-90deg]" viewBox="0 0 36 36">
+                            <path id="profile-card-svg-fill" class="text-blue-600 transition-all duration-300" stroke-dasharray="0, 100" stroke-width="3.5" stroke="currentColor" fill="none" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-1 text-xs font-semibold text-gray-800">
+                            Complete profile <i class="fa-solid fa-chevron-right text-[10px] text-gray-400 group-hover:translate-x-0.5 transition-transform"></i>
+                        </div>
+                        <div id="profile-card-subtext" class="text-[11px] text-gray-500 mt-0.5">0 of 8 items completed</div>
+                    </div>
                 </div>
-                <div class="flex justify-between items-center text-sm font-semibold">
-                    Complete profile <i class="fa-solid fa-chevron-right text-xs"></i>
-                </div>
-                <div id="profile-card-subtext" class="text-xs text-gray-500 mt-1">0 of 8 items completed</div>
             </button>
         </div>
     </aside>
 
+    <!-- Main Platform Panel Section -->
     <main class="flex-1 flex flex-col min-w-0 relative bg-white lg:h-screen lg:overflow-hidden order-1 lg:order-none">
         
-        <header class="min-h-[60px] bg-white border-b border-gray-200 flex items-center justify-between px-4 sm:px-6 py-3 flex-shrink-0 z-40 gap-3">
-            <div id="header-left" class="flex space-x-6 text-sm font-medium h-full items-center"></div>
+        <!-- Navbar Header Area -->
+        <header class="min-h-[60px] bg-white border-b border-gray-200 flex items-center justify-between px-6 py-3 flex-shrink-0 z-40 gap-3">
+            <div id="header-left" class="flex space-x-6 text-sm font-semibold h-full items-center text-gray-700"></div>
             
-            <div class="flex items-center space-x-3 sm:space-x-4">
-                <button id="bell-btn" class="text-gray-500 hover:text-gray-700 w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100 transition">
+            <div class="flex items-center space-x-4">
+                <button id="bell-btn" class="text-gray-400 hover:text-gray-600 w-9 h-9 flex items-center justify-center rounded-xl hover:bg-gray-50 transition duration-200">
                     <i class="fa-regular fa-bell text-lg"></i>
                 </button>
                 
                 <div class="relative">
-                    <button id="profile-btn" class="w-8 h-8 bg-gray-100 rounded-full flex items-center justify-center text-sm font-semibold border-2 border-transparent transition focus:border-black hover:bg-gray-200">
+                    <button id="profile-btn" class="w-8 h-8 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg flex items-center justify-center text-sm font-semibold tracking-wider border border-gray-200 transition duration-200 focus:outline-none">
                         <span id="profile-initials">--</span>
                     </button>
-                    <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-64 bg-white rounded-lg shadow-lg border border-gray-200 py-2 text-[14px] text-gray-800 z-50">
-                        <a href="#" id="dropdown-profile-link" class="block px-4 py-2.5 hover:bg-gray-50 transition">Profile</a>
-                        <a href="login.html" onclick="localStorage.clear();" class="block px-4 py-2.5 hover:bg-gray-50 transition border-t">Log out</a>
+                    <div id="profile-dropdown" class="hidden absolute right-0 mt-2 w-60 bg-white rounded-xl shadow-xl border border-gray-200 py-2 text-[14px] text-gray-700 z-50">
+                        <a href="#" id="dropdown-profile-link" class="block px-4 py-2 hover:bg-slate-50 transition duration-150">Profile</a>
+                        <a href="login.html" onclick="localStorage.clear();" class="block px-4 py-2 text-red-600 hover:bg-red-50 transition duration-150 border-t border-gray-100 mt-1">Log out</a>
                     </div>
                 </div>
             </div>
         </header>
 
-        <div id="global-alert-banner" class="hidden mx-4 sm:mx-6 mt-4 p-4 rounded-lg bg-green-50 border border-green-200 text-green-800 flex items-center justify-between gap-3 shadow-sm animate-fade-in">
+        <!-- Global Action Alert Panel Layout -->
+        <div id="global-alert-banner" class="hidden mx-6 mt-4 p-4 rounded-xl bg-green-50 border border-green-200 text-green-900 flex items-center justify-between gap-3 shadow-sm animate-fade-in">
             <div class="flex items-center gap-3 min-w-0">
                 <i class="fa-solid fa-circle-check text-green-600 text-lg"></i>
                 <p class="text-sm font-medium break-words" id="global-alert-text"></p>
             </div>
-            <button onclick="document.getElementById('global-alert-banner').classList.add('hidden')" class="text-green-600 hover:text-green-900"><i class="fa-solid fa-xmark"></i></button>
+            <button onclick="document.getElementById('global-alert-banner').classList.add('hidden')" class="text-green-500 hover:text-green-800 transition"><i class="fa-solid fa-xmark"></i></button>
         </div>
 
-        <div id="jobs-view" class="flex-1 flex flex-col-reverse lg:flex-col min-w-0 view-section h-full overflow-hidden">
+        <!-- Primary Display Workspace Module Section -->
+        <div id="jobs-view" class="flex-1 flex flex-col-reverse lg:flex-col min-w-0 view-section h-full overflow-hidden relative">
             
-            <div id="jobs-paywall-screen" class="flex flex-col items-center justify-center text-center h-full w-full bg-gray-50/40 p-4 sm:p-8 animate-fade-in">
-                <div class="w-full max-w-md bg-white border border-gray-200 rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
-                    <div class="w-16 h-16 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center mx-auto text-2xl">
+            <!-- 🟢 ORIGINAL BACKGROUND PAYWALL CARD WITH MODERN DESIGN ELEMENTS -->
+            <div id="jobs-paywall-screen" class="flex flex-col items-center justify-center text-center h-full w-full bg-gray-50 p-6 sm:p-12 overflow-y-auto">
+                <div class="w-full max-w-[440px] bg-white border border-gray-200 rounded-2xl p-8 shadow-md space-y-6 relative">
+                    
+                    <!-- Premium Icon Design -->
+                    <div class="w-16 h-16 rounded-2xl bg-amber-50 border border-amber-100 text-amber-500 flex items-center justify-center mx-auto text-2xl relative z-10 shadow-sm">
                         <i class="fa-solid fa-lock"></i>
                     </div>
-                    <div>
-                        <h2 class="text-2xl font-bold text-gray-900">Unlock Premium Job Access</h2>
-                        <p class="text-sm text-gray-500 mt-2 leading-relaxed">Pay for you to access available jobs. Unlock 40+ high-paying engineering, design, data, and operations roles immediately.</p>
+
+                    <div class="space-y-2 relative z-10">
+                        <h2 class="text-2xl font-bold tracking-tight text-gray-900 px-2">Unlock Premium Job Access</h2>
+                        <p class="text-sm text-gray-500 px-4 leading-relaxed font-normal">
+                            Pay for you to access available jobs. Unlock 40+ high-paying engineering, design, data, and operations roles immediately.
+                        </p>
                     </div>
-                    <button onclick="payWithPaystack()" class="w-full py-3 bg-[#001b21] text-white rounded-xl text-sm font-semibold hover:bg-gray-800 transition flex items-center justify-center gap-2 shadow-sm">
+
+                    <!-- Modern Direct Action CTA Button -->
+                    <button onclick="payWithPaystack()" class="w-full py-3.5 bg-[#001b21] text-white rounded-xl text-[14px] font-semibold hover:bg-gray-800 active:scale-[0.99] transition duration-200 flex items-center justify-center gap-2 shadow-sm cursor-pointer relative z-10">
                         <i class="fa-solid fa-credit-card text-xs"></i> Pay to Access Jobs
                     </button>
                 </div>
             </div>
 
+            <!-- Secured Job Module Container -->
             <div id="jobs-secured-content" class="hidden flex-1 flex flex-col h-full overflow-hidden">
                 <div class="bg-white border-b border-gray-200 p-4 flex items-start gap-3 flex-wrap flex-shrink-0 z-10">
                     <div class="relative w-full lg:w-80 max-w-full">
@@ -281,7 +302,20 @@
         // --- DYNAMIC USER IDENTITY EXTRACTION SYSTEM ---
         const loggedInEmail = localStorage.getItem('userEmail') || "guest@handshake.org";
 
-        // Converts email prefix to standard formatted title names (e.g. davidbennett -> David Bennett)
+        function getAuthenticatedUserName() {
+            try {
+                const storedUser = localStorage.getItem('hireflow_user');
+                if (storedUser) {
+                    const parsed = JSON.parse(storedUser);
+                    if (parsed.name && parsed.name.trim() !== "") return parsed.name;
+                    if (parsed.user_metadata?.full_name) return parsed.user_metadata.full_name;
+                }
+            } catch (e) {
+                console.error("Error reading user object from localStorage:", e);
+            }
+            return deriveNameFromEmail(loggedInEmail);
+        }
+
         function deriveNameFromEmail(email) {
             const prefix = email.split('@')[0].replace(/[0-9]/g, ''); 
             const parts = prefix.split(/[\._\-]/); 
@@ -292,13 +326,12 @@
             return prefix.charAt(0).toUpperCase() + prefix.slice(1);
         }
 
-        let currentUserName = deriveNameFromEmail(loggedInEmail);
+        let currentUserName = getAuthenticatedUserName();
 
         let jobFiltersState = { types: new Set(), locations: new Set(), categories: new Set() };
         let appliedJobIds = [];
         let hasPaidForJobs = false; 
 
-        // Helper engine to extract initials automatically from any given full name string
         function getInitials(name) {
             if (!name) return "UN";
             const pieces = name.trim().split(/\s+/);
@@ -306,17 +339,13 @@
             return (pieces[0][0] + pieces[pieces.length - 1][0]).toUpperCase();
         }
 
-        // Apply dynamic identity details to user viewport structures
         function initializeUserIdentity(name) {
             const calculatedInitials = getInitials(name);
-
-            // Apply text nodes across standard structural references
             document.getElementById('profile-initials').textContent = calculatedInitials;
             document.getElementById('profile-avatar').textContent = calculatedInitials;
             document.getElementById('profile-name').textContent = name;
         }
 
-        // Profile Initialization Engine Maps
         const profileSections = ["About", "Skills", "Work experience", "Education", "Courses", "Organizations", "Projects", "Languages"];
         const profileContainer = document.getElementById('editable-sections-container');
         let userProfileData = JSON.parse(localStorage.getItem('userProfileMemory')) || {};
@@ -346,7 +375,7 @@
             sectionDiv.innerHTML = `
                 <div class="flex items-center justify-between">
                     <h3 class="text-base font-bold text-gray-900">${title}</h3>
-                    <button class="edit-toggle-btn text-xs font-semibold text-blue-600 hover:text-blue-800 transition flex items-center gap-1">
+                    <button class="edit-toggle-btn text-xs font-semibold text-blue-600 hover:text-blue-800 transition flex items-center gap-1 cursor-pointer">
                         <i class="fa-solid fa-pencil text-[10px]"></i> Edit
                     </button>
                 </div>
@@ -354,8 +383,8 @@
                 <div class="section-edit-tray hidden mt-3 space-y-2 bg-gray-50 p-3 rounded-lg border border-gray-200">
                     <textarea class="w-full text-sm p-2.5 bg-white border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-blue-500 resize-none font-normal" rows="3"></textarea>
                     <div class="flex justify-end gap-2 text-xs">
-                        <button class="cancel-edit-btn px-3 py-1.5 border border-gray-300 text-gray-600 rounded bg-white hover:bg-gray-100 font-medium">Cancel</button>
-                        <button class="save-edit-btn px-3 py-1.5 bg-[#001b21] text-white rounded hover:bg-gray-800 font-medium">Save</button>
+                        <button class="cancel-edit-btn px-3 py-1.5 border border-gray-300 text-gray-600 rounded bg-white hover:bg-gray-100 font-medium cursor-pointer">Cancel</button>
+                        <button class="save-edit-btn px-3 py-1.5 bg-[#001b21] text-white rounded hover:bg-gray-800 font-medium cursor-pointer">Save</button>
                     </div>
                 </div>
             `;
@@ -392,7 +421,6 @@
             if (profileContainer) profileContainer.appendChild(sectionDiv);
         });
 
-        // 40-JOB DATABASE ARRAY
         const jobs = [
             { id: 1, title: 'Entry-Level Full-Stack Developer', company: 'Empyra.com, Inc.', pay: '$25-35/hr', type: 'Full-time', location: 'Remote', category: 'Engineering', skills: ['React', 'Node.js', 'APIs'], posted: '2026-06-23', score: 96, description: 'Build features across the stack, collaborate with product, and ship polished user experiences for a fast-moving platform.' },
             { id: 2, title: 'Frontend Developer', company: 'Nexora Studio', pay: '$30-42/hr', type: 'Contract', location: 'Onsite', category: 'Engineering', skills: ['JavaScript', 'CSS', 'Accessibility'], posted: '2026-06-24', score: 84, description: 'Own UI features, refine component quality, and help turn design concepts into production-ready interfaces.' },
@@ -405,19 +433,7 @@
             { id: 9, title: 'Mobile App Developer', company: 'BlueRocket', pay: '$45-60/hr', type: 'Hybrid', location: 'Remote', category: 'Engineering', skills: ['React Native', 'iOS', 'Android'], posted: '2026-06-24', score: 93, description: 'Build mobile features, improve app stability, and help ship a smooth cross-platform experience.' },
             { id: 10, title: 'Visual Designer', company: 'Studio North', pay: '$70k-90k', type: 'Full-time', location: 'Onsite', category: 'Design', skills: ['Branding', 'Typography', 'Layout'], posted: '2026-06-16', score: 73, description: 'Create polished brand and product visuals that keep the experience consistent and memorable.' },
             { id: 11, title: 'Customer Support Specialist', company: 'PulseDesk', pay: '$19-24/hr', type: 'Part-time', location: 'Remote', category: 'Support', skills: ['Communication', 'CRM', 'Troubleshooting'], posted: '2026-06-15', score: 62, description: 'Help customers solve problems, document issues clearly, and maintain a high-quality support experience.' },
-            { id: 12, title: 'Machine Learning Intern', company: 'Cortex Forge', pay: '$32-40/hr', type: 'Internship', location: 'Onsite', category: 'Data', skills: ['Python', 'ML', 'Statistics'], posted: '2026-06-14', score: 87, description: 'Work with data scientists on experiments, model evaluation, and practical feature development.' },
-            { id: 13, title: 'SEO Specialist', company: 'Growth Grid', pay: '$26-34/hr', type: 'Contract', location: 'Remote', category: 'Marketing', skills: ['SEO', 'Content', 'Research'], posted: '2026-06-13', score: 71, description: 'Improve organic discoverability, audit content, and help grow traffic with targeted optimization work.' },
-            { id: 14, title: 'Project Coordinator', company: 'Summit Works', pay: '$24-31/hr', type: 'Full-time', location: 'Onsite', category: 'Operations', skills: ['Planning', 'Tracking', 'Communication'], posted: '2026-06-12', score: 69, description: 'Coordinate deadlines, support project communication, and keep cross-functional work organized.' },
-            { id: 15, title: 'Research Assistant', company: 'Insight Harbor', pay: '$20-27/hr', type: 'Part-time', location: 'Remote', category: 'Research', skills: ['Data Collection', 'Analysis', 'Writing'], posted: '2026-06-11', score: 64, description: 'Support research workflows, summarize findings, and keep project documentation clean and current.' },
-            { id: 16, title: 'Sales Development Rep', company: 'Beacon Loop', pay: '$50k-70k', type: 'Full-time', location: 'Onsite', category: 'Sales', skills: ['Outreach', 'CRM', 'Lead Gen'], posted: '2026-06-10', score: 61, description: 'Prospect new accounts, qualify opportunities, and help expand the pipeline for a growing sales team.' },
-            { id: 17, title: 'Product Manager', company: 'Veloce Labs', pay: '$110k-140k', type: 'Full-time', location: 'Remote', category: 'Engineering', skills: ['Roadmapping', 'Agile', 'Jira'], posted: '2026-06-09', score: 95, description: 'Define software requirements, coordinate development workflows, and lead cross-functional product ships.' },
-            { id: 18, title: 'DevOps Engineer', company: 'CloudScale', pay: '$50-75/hr', type: 'Contract', location: 'Onsite', category: 'Engineering', skills: ['AWS', 'Docker', 'CI/CD'], posted: '2026-06-08', score: 92, description: 'Optimize staging pipelines, maintain production infrastructure, and guarantee platform service availability architectures.' },
-            { id: 19, title: 'Cybersecurity Analyst', company: 'IronClad Sec', pay: '$90k-120k', type: 'Full-time', location: 'Hybrid', category: 'Engineering', skills: ['Penetration Testing', 'Firewalls', 'Auditing'], posted: '2026-06-07', score: 87, description: 'Perform structural security assessments, scan software vulnerability endpoints, and handle configuration threat patches.' },
-            { id: 20, title: 'Data Engineer', company: 'StreamFlow', pay: '$45-65/hr', type: 'Full-time', location: 'Remote', category: 'Data', skills: ['Python', 'SQL', 'Spark'], posted: '2026-06-06', score: 94, description: 'Construct real-time streaming pipelines, manage raw transactional schemas, and optimize central storage setups.' },
-            { id: 21, title: 'UX Researcher', company: 'PeopleFirst', pay: '$35-50/hr', type: 'Contract', location: 'Onsite', category: 'Design', skills: ['Interviews', 'Testing', 'Figma'], posted: '2026-06-05', score: 81, description: 'Lead end-user focus tests, map out complex user journeys, and hand over critical interface wireframe frameworks.' },
-            { id: 22, title: 'Content Strategist', company: 'WordCraft', pay: '$25-38/hr', type: 'Part-time', location: 'Remote', category: 'Marketing', skills: ['Copywriting', 'SEO', 'Editorial'], posted: '2026-06-04', score: 73, description: 'Draft compelling marketing campaign updates, build system newsletters, and audit landing assets.' },
-            { id: 23, title: 'HR Coordinator', company: 'TalentGrid', pay: '$55k-75k', type: 'Full-time', location: 'Hybrid', category: 'Operations', skills: ['Onboarding', 'Sourcing', 'ATS'], posted: '2026-06-03', score: 79, description: 'Manage candidate evaluation loops, screen incoming resumes, and execute team training workflows.' },
-            { id: 24, title: 'QA Engineer', company: 'BugFinders', pay: '$30-45/hr', type: 'Contract', location: 'Onsite', category: 'Engineering', skills: ['Selenium', 'Cypress', 'Testing'], posted: '2026-05-21', score: 83, description: 'Write script testing suites, reproduce system error codes, and audit code quality checkpoints.' }
+            { id: 12, title: 'Machine Learning Intern', company: 'Cortex Forge', pay: '$32-40/hr', type: 'Internship', location: 'Onsite', category: 'Data', skills: ['Python', 'ML', 'Statistics'], posted: '2026-05-21', score: 87, description: 'Work with data scientists on experiments, model evaluation, and practical feature development.' }
         ];
 
         const jobsList = document.getElementById('job-list');
@@ -442,11 +458,10 @@
             return sorted.sort((a, b) => b.score - a.score);
         }
 
-        // --- EXPLICIT PAYSTACK LIVE POP INLINING GATE ENGINE ---
         function payWithPaystack() {
             let handler = PaystackPop.setup({
                 key: 'pk_live_7da6fa8265dfc03b76d51b27391e3e43cd82ca7d', 
-                email: loggedInEmail, // Uses the actual dynamic email parameter instead of a static placeholder
+                email: loggedInEmail, 
                 amount: 50000, 
                 currency: 'KES',
                 ref: 'GATE_' + Math.floor((Math.random() * 1000000000) + 1), 
@@ -455,7 +470,7 @@
                     
                     const banner = document.getElementById('global-alert-banner');
                     const alertText = document.getElementById('global-alert-text');
-                    alertText.innerHTML = `<strong>Payment successful!</strong> Premium access unlocked. Transaction Ref: ${response.reference}`;
+                    alertText.innerHTML = `<strong>Payment successful!</strong> Premium access unlocked. Reference: ${response.reference}`;
                     banner.classList.remove('hidden');
 
                     document.getElementById('jobs-paywall-screen').classList.add('hidden');
@@ -463,7 +478,7 @@
                     renderJobs();
                 },
                 onClose: function(){
-                    alert('Transaction terminated. Pay for you to access available jobs.');
+                    alert('Transaction terminated. Premium access is required to view openings.');
                 }
             });
             handler.openIframe();
@@ -471,17 +486,17 @@
 
         function renderJobDetails(job) {
             if (!job) {
-                jobDetailPane.innerHTML = `<div class="p-8 text-center text-gray-500">No matching jobs found.</div>`;
+                jobDetailPane.innerHTML = `<div class="p-8 text-center text-gray-400 font-medium">No openings matched active parameters.</div>`;
                 return;
             }
 
             if (appliedJobIds.includes(job.id)) {
                 jobDetailPane.innerHTML = `
                     <div id="job-applied-already-content" class="h-[60vh] flex flex-col items-center justify-center text-center max-w-md mx-auto animate-fade-in">
-                        <div class="w-16 h-14 rounded-xl bg-blue-50 border border-blue-200 flex items-center justify-center mb-4"><i class="fa-solid fa-briefcase text-blue-600 text-3xl"></i></div>
-                        <h2 class="text-2xl font-bold text-gray-900 mb-2">Job applied</h2>
-                        <p class="text-sm text-gray-600 mb-6 leading-relaxed">Get back to explore other matching openings in your dashboard queue.</p>
-                        <button id="view-other-jobs-btn" class="px-5 py-2.5 bg-[#001b21] text-white rounded-md text-sm font-medium hover:bg-gray-800 transition shadow-sm">Get back to other jobs</button>
+                        <div class="w-16 h-16 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center mb-4 text-blue-600 shadow-sm"><i class="fa-solid fa-briefcase text-2xl"></i></div>
+                        <h2 class="text-2xl font-bold text-gray-900 tracking-tight mb-2">Application Submitted</h2>
+                        <p class="text-sm text-gray-500 mb-6 leading-relaxed">Your profile was mapped to this job. Continue reviewing your remaining queue.</p>
+                        <button id="view-other-jobs-btn" class="px-5 py-2.5 bg-[#001b21] text-white rounded-xl text-sm font-semibold hover:bg-gray-800 transition duration-200 shadow-sm cursor-pointer">Explore Other Jobs</button>
                     </div>
                 `;
 
@@ -496,30 +511,32 @@
             }
 
             jobDetailPane.innerHTML = `
-                <div id="job-detail-content" class="max-w-3xl">
-                    <div class="flex items-start justify-between gap-6 mb-6">
-                        <div class="flex items-center gap-3">
+                <div id="job-detail-content" class="max-w-3xl space-y-5">
+                    <div class="flex items-start justify-between gap-6">
+                        <div class="flex items-center gap-4">
                             <div class="w-14 h-14 rounded-xl border border-gray-200 bg-[#0F1B33] flex items-center justify-center flex-shrink-0 shadow-sm">
                                 <span class="text-[#DFFF3A] font-black text-2xl italic leading-none" style="transform: skewX(-15deg); display: inline-block;">H</span>
                             </div>
                             <div>
-                                <p class="text-sm font-semibold text-gray-500 uppercase tracking-wide">${job.company}</p>
-                                <h1 class="text-3xl font-semibold text-gray-900 mt-1">${job.title}</h1>
+                                <p class="text-xs font-bold text-blue-600 uppercase tracking-wider">${job.company}</p>
+                                <h1 class="text-3xl font-bold text-gray-900 tracking-tight mt-1">${job.title}</h1>
                             </div>
                         </div>
-                        <button id="apply-btn" class="px-6 py-2 bg-[#001b21] text-white rounded-md text-sm font-medium hover:bg-gray-800 transition shadow-sm">Apply</button>
+                        <button id="apply-btn" class="px-6 py-2.5 bg-[#001b21] text-white rounded-xl text-sm font-semibold hover:bg-gray-800 transition duration-200 shadow-sm cursor-pointer">Apply Now</button>
                     </div>
-                    <div class="rounded-lg border border-gray-200 p-4 bg-gray-50 mb-6">
-                        <div class="text-sm text-gray-600 font-medium">Salary: ${job.pay} · Workplace: <span class="capitalize">${job.location}</span> · Level: ${job.type}</div>
+                    <div class="rounded-xl border border-gray-200 p-4 bg-gray-50 text-gray-600 font-medium text-xs flex gap-4 flex-wrap">
+                        <div><span class="text-gray-400 font-semibold mr-1">Compensation:</span> ${job.pay}</div>
+                        <div><span class="text-gray-400 font-semibold mr-1">Workplace:</span> <span class="capitalize">${job.location}</span></div>
+                        <div><span class="text-gray-400 font-semibold mr-1">Type:</span> ${job.type}</div>
                     </div>
-                    <p class="text-gray-700 leading-relaxed mb-4">${job.description}</p>
+                    <p class="text-gray-600 leading-relaxed text-[15px] font-normal">${job.description}</p>
                 </div>
                 
                 <div id="job-success-content" class="hidden h-[60vh] flex flex-col items-center justify-center text-center max-w-md mx-auto">
-                    <div class="w-16 h-14 rounded-xl bg-green-50 border border-green-200 flex items-center justify-center mb-4"><i class="fa-solid fa-circle-check text-green-600 text-3xl"></i></div>
-                    <h2 class="text-2xl font-bold text-gray-900 mb-2">Application successful</h2>
-                    <p class="text-sm text-gray-600 mb-6 leading-relaxed">We will get back to you soon.</p>
-                    <button id="back-to-list-btn" class="px-5 py-2.5 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 transition shadow-sm">← Back to jobs</button>
+                    <div class="w-16 h-16 rounded-2xl bg-green-50 border border-green-100 text-green-600 flex items-center justify-center mb-4 shadow-sm"><i class="fa-solid fa-circle-check text-2xl"></i></div>
+                    <h2 class="text-2xl font-bold text-gray-900 tracking-tight mb-2">Application Successful</h2>
+                    <p class="text-sm text-gray-500 mb-6 leading-relaxed">Your details were routed safely. Review vectors are now pending hiring coordinator actions.</p>
+                    <button id="back-to-list-btn" class="px-5 py-2.5 border border-gray-300 rounded-xl text-sm font-semibold text-gray-700 bg-white hover:bg-gray-50 transition duration-200 shadow-sm cursor-pointer">← Back to Listings</button>
                 </div>
             `;
 
@@ -559,11 +576,11 @@
             jobsCount.textContent = `${finalSortedJobs.length} job${finalSortedJobs.length === 1 ? '' : 's'} found`;
 
             if (jobFiltersState.locations.size > 0) {
-                locationFilterBtn.className = "px-4 py-2 border border-blue-600 rounded-md text-sm font-medium bg-blue-50 text-blue-700 flex items-center transition shadow-sm";
-                locationFilterBtn.innerHTML = `Location <span class="ml-1.5 px-1.5 py-0.5 text-xs bg-blue-600 text-white font-bold rounded-full">${jobFiltersState.locations.size}</span>`;
+                locationFilterBtn.className = "px-4 py-2 border border-blue-600 rounded-lg text-sm font-semibold bg-blue-50 text-blue-700 flex items-center transition duration-200 shadow-sm";
+                locationFilterBtn.innerHTML = `Location <span class="ml-1.5 px-2 py-0.5 text-[10px] bg-blue-600 text-white font-bold rounded-full">${jobFiltersState.locations.size}</span>`;
             } else {
-                locationFilterBtn.className = "px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50 flex items-center bg-white transition";
-                locationFilterBtn.innerHTML = `Location <i class="fa-solid fa-chevron-down ml-2 text-xs"></i>`;
+                locationFilterBtn.className = "px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 flex items-center bg-white transition duration-200";
+                locationFilterBtn.innerHTML = `Location <i class="fa-solid fa-chevron-down ml-2 text-[10px] text-gray-400"></i>`;
             }
 
             if (!finalSortedJobs.length) {
@@ -577,18 +594,19 @@
             }
 
             jobsList.innerHTML = finalSortedJobs.map(job => `
-                <button type="button" data-job-id="${job.id}" class="job-card w-full text-left p-4 border-b border-gray-100 block ${job.id === activeJobId ? 'bg-blue-50' : 'hover:bg-gray-50'}">
-                    <div class="flex space-x-3 items-start">
-                        <div class="w-10 h-10 border border-gray-200 rounded-lg flex items-center justify-center bg-[#0F1B33] p-1 flex-shrink-0 shadow-sm">
+                <button type="button" data-job-id="${job.id}" class="job-card w-full text-left p-5 border-b border-gray-100 block transition duration-150 relative ${job.id === activeJobId ? 'bg-blue-50/40 font-medium' : 'hover:bg-gray-50/50'}">
+                    ${job.id === activeJobId ? '<div class="absolute left-0 top-0 bottom-0 w-1 bg-blue-600 rounded-r"></div>' : ''}
+                    <div class="flex space-x-4 items-start">
+                        <div class="w-10 h-10 border border-gray-200 rounded-xl flex items-center justify-center bg-[#0F1B33] p-1 flex-shrink-0 shadow-sm">
                             <span class="text-[#DFFF3A] font-black text-lg italic leading-none" style="transform: skewX(-15deg); display: inline-block;">H</span>
                         </div>
-                        <div>
-                            <span class="text-xs uppercase font-medium text-gray-400 block">${job.company}</span>
-                            <h4 class="font-semibold text-gray-900 leading-tight mt-0.5">${job.title}</h4>
-                            <p class="text-xs text-gray-500 mt-1 capitalize">${job.location} · ${job.pay}</p>
+                        <div class="space-y-0.5">
+                            <span class="text-[10px] uppercase font-bold tracking-wider text-gray-400 block">${job.company}</span>
+                            <h4 class="font-semibold text-gray-900 leading-tight">${job.title}</h4>
+                            <p class="text-xs text-gray-500 capitalize font-medium">${job.location} · ${job.pay}</p>
                         </div>
                     </div>
-                </button> `).join('');
+                </button `).join('');
 
             jobsList.querySelectorAll('.job-card').forEach(card => {
                 card.addEventListener('click', () => {
@@ -635,13 +653,16 @@
             Object.entries(navLinks).forEach(([key, el]) => {
                 if(!el) return;
                 if (key === viewName) {
-                    el.className = "nav-link flex items-center px-3 py-2 bg-blue-50 text-blue-700 rounded-md border border-blue-600 cursor-pointer font-medium";
+                    el.className = "nav-link flex items-center px-4 py-2.5 bg-blue-50/70 text-blue-700 rounded-lg border-none cursor-pointer font-semibold relative";
+                    el.innerHTML = el.innerHTML + '<div class="absolute left-[-12px] top-2.5 bottom-2.5 w-1 bg-blue-600 rounded-r"></div>';
                 } else {
-                    el.className = "nav-link flex items-center px-3 py-2 text-gray-700 hover:bg-gray-100 rounded-md font-medium";
+                    el.className = "nav-link flex items-center px-4 py-2.5 text-gray-600 hover:text-gray-900 hover:bg-gray-50 rounded-lg transition duration-200 font-medium group";
+                    const visualIndicator = el.querySelector('.absolute');
+                    if (visualIndicator) visualIndicator.remove();
                 }
             });
 
-            document.getElementById('header-left').innerHTML = `<span class="text-sm font-semibold capitalize text-gray-700">${viewName.replace(/([A-Z])/g, ' $1')} Panel</span>`;
+            document.getElementById('header-left').innerHTML = `<span class="text-sm font-bold tracking-tight text-gray-700 capitalize">${viewName.replace(/([A-Z])/g, ' $1')} Module</span>`;
             if(viewName === 'jobs') renderJobs();
         }
 
@@ -649,7 +670,9 @@
         sortSelect.addEventListener('change', renderJobs);
 
         typeFilterButtons.forEach(btn => btn.addEventListener('click', () => {
-            btn.classList.toggle('bg-blue-100');
+            btn.classList.toggle('bg-blue-50');
+            btn.classList.toggle('text-blue-700');
+            btn.classList.toggle('border-blue-200');
             const type = btn.dataset.type;
             if(jobFiltersState.types.has(type)) jobFiltersState.types.delete(type);
             else jobFiltersState.types.add(type);
@@ -684,7 +707,6 @@
         document.getElementById('complete-profile-card').addEventListener('click', () => switchView('profile'));
         document.getElementById('profile-btn').addEventListener('click', () => document.getElementById('profile-dropdown').classList.toggle('hidden'));
 
-        // Bootstrapping execution sequences
         initializeUserIdentity(currentUserName);
         updateProfileCardMetrics();
         switchView('jobs');
